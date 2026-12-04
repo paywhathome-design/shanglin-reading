@@ -30,6 +30,71 @@ const BADGE_CATALOG = [
   { id: "critic_star", icon: "🌟", name: "星辰書評家", desc: "累積 3 篇以上深度指數達 85 分的書評" }
 ];
 
+// 上林國小全校正式學生名冊（1~6年級甲班，共 30 位學生；亦可於介面隨時新增學生或更改年級與座號）
+const OFFICIAL_ROSTER_STUDENTS = [
+  // 一年甲班
+  { id: "STU_101", studentCode: "10101", seatNo: "01", name: "連兆玄", gradeClass: "一年甲班", role: "student", staffTitle: "", classId: "pangolin", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_103", studentCode: "10103", seatNo: "03", name: "謝承恩", gradeClass: "一年甲班", role: "student", staffTitle: "", classId: "fish", avatarCustom: "", xp: 0, badges: [] },
+  // 二年甲班
+  { id: "STU_201", studentCode: "20101", seatNo: "01", name: "卓柏佑", gradeClass: "二年甲班", role: "student", staffTitle: "", classId: "muntjac", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_202", studentCode: "20102", seatNo: "02", name: "藍晟彧", gradeClass: "二年甲班", role: "student", staffTitle: "", classId: "magpie", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_203", studentCode: "20103", seatNo: "03", name: "簡辰磬", gradeClass: "二年甲班", role: "student", staffTitle: "", classId: "eagle", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_204", studentCode: "20104", seatNo: "04", name: "游昊恩", gradeClass: "二年甲班", role: "student", staffTitle: "", classId: "pangolin", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_205", studentCode: "20105", seatNo: "05", name: "林依錡", gradeClass: "二年甲班", role: "student", staffTitle: "", classId: "fish", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_206", studentCode: "20106", seatNo: "06", name: "馮靖善", gradeClass: "二年甲班", role: "student", staffTitle: "", classId: "muntjac", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_207", studentCode: "20107", seatNo: "07", name: "連怡捷", gradeClass: "二年甲班", role: "student", staffTitle: "", classId: "magpie", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_208", studentCode: "20108", seatNo: "08", name: "謝茗棋", gradeClass: "二年甲班", role: "student", staffTitle: "", classId: "eagle", avatarCustom: "", xp: 0, badges: [] },
+  // 三年甲班
+  { id: "STU_301", studentCode: "30101", seatNo: "01", name: "張則宇", gradeClass: "三年甲班", role: "student", staffTitle: "", classId: "pangolin", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_302", studentCode: "30102", seatNo: "02", name: "游心緹", gradeClass: "三年甲班", role: "student", staffTitle: "", classId: "fish", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_303", studentCode: "30103", seatNo: "03", name: "施云禎", gradeClass: "三年甲班", role: "student", staffTitle: "", classId: "muntjac", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_304", studentCode: "30104", seatNo: "04", name: "張玲云", gradeClass: "三年甲班", role: "student", staffTitle: "", classId: "magpie", avatarCustom: "", xp: 0, badges: [] },
+  // 四年甲班
+  { id: "STU_401", studentCode: "40101", seatNo: "01", name: "張凱傑", gradeClass: "四年甲班", role: "student", staffTitle: "", classId: "eagle", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_402", studentCode: "40102", seatNo: "02", name: "王宥櫪", gradeClass: "四年甲班", role: "student", staffTitle: "", classId: "pangolin", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_403", studentCode: "40103", seatNo: "03", name: "謝宇恩", gradeClass: "四年甲班", role: "student", staffTitle: "", classId: "fish", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_404", studentCode: "40104", seatNo: "04", name: "卓柏妍", gradeClass: "四年甲班", role: "student", staffTitle: "", classId: "muntjac", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_405", studentCode: "40105", seatNo: "05", name: "簡睿萱", gradeClass: "四年甲班", role: "student", staffTitle: "", classId: "magpie", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_406", studentCode: "40106", seatNo: "06", name: "詹紓瑶", gradeClass: "四年甲班", role: "student", staffTitle: "", classId: "eagle", avatarCustom: "", xp: 0, badges: [] },
+  // 五年甲班
+  { id: "STU_501", studentCode: "50101", seatNo: "01", name: "謝忻甫", gradeClass: "五年甲班", role: "student", staffTitle: "", classId: "pangolin", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_502", studentCode: "50102", seatNo: "02", name: "詹至璿", gradeClass: "五年甲班", role: "student", staffTitle: "", classId: "fish", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_503", studentCode: "50103", seatNo: "03", name: "藍右恩", gradeClass: "五年甲班", role: "student", staffTitle: "", classId: "muntjac", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_504", studentCode: "50104", seatNo: "04", name: "施瑜柔", gradeClass: "五年甲班", role: "student", staffTitle: "", classId: "magpie", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_507", studentCode: "50107", seatNo: "07", name: "藍民宇", gradeClass: "五年甲班", role: "student", staffTitle: "", classId: "eagle", avatarCustom: "", xp: 0, badges: [] },
+  // 六年甲班
+  { id: "STU_601", studentCode: "60101", seatNo: "01", name: "林思妤", gradeClass: "六年甲班", role: "student", staffTitle: "", classId: "pangolin", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_602", studentCode: "60102", seatNo: "02", name: "呂紹暘", gradeClass: "六年甲班", role: "student", staffTitle: "", classId: "fish", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_603", studentCode: "60103", seatNo: "03", name: "藍右崴", gradeClass: "六年甲班", role: "student", staffTitle: "", classId: "muntjac", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_604", studentCode: "60104", seatNo: "04", name: "簡浚傑", gradeClass: "六年甲班", role: "student", staffTitle: "", classId: "magpie", avatarCustom: "", xp: 0, badges: [] },
+  { id: "STU_605", studentCode: "60105", seatNo: "05", name: "林子權", gradeClass: "六年甲班", role: "student", staffTitle: "", classId: "eagle", avatarCustom: "", xp: 0, badges: [] }
+];
+
+const CLASS_ORDER_PRIORITY = ["一年甲班", "二年甲班", "三年甲班", "四年甲班", "五年甲班", "六年甲班"];
+
+function getGradeClassSortWeight(gc) {
+  const s = String(gc || "");
+  if (s.startsWith("示範版")) return 900;
+  const exactIdx = CLASS_ORDER_PRIORITY.indexOf(s);
+  if (exactIdx >= 0) return exactIdx * 10;
+  const cnMap = { "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6 };
+  const m = s.match(/^([一二三四五六1-6])/);
+  if (m && cnMap[m[1]]) return cnMap[m[1]] * 10 + 5;
+  return 500;
+}
+
+function compareStudentsByClassAndSeat(a, b) {
+  const wa = getGradeClassSortWeight(a.gradeClass);
+  const wb = getGradeClassSortWeight(b.gradeClass);
+  if (wa !== wb) return wa - wb;
+  const gcCmp = String(a.gradeClass || "").localeCompare(String(b.gradeClass || ""), "zh-Hant");
+  if (gcCmp !== 0) return gcCmp;
+  const sa = parseInt(String(a.seatNo || "999").replace(/[^0-9]/g, ""), 10) || 999;
+  const sb = parseInt(String(b.seatNo || "999").replace(/[^0-9]/g, ""), 10) || 999;
+  if (sa !== sb) return sa - sb;
+  return String(a.name || "").localeCompare(String(b.name || ""), "zh-Hant");
+}
+
 // 內建預設資料（當使用者直接雙擊 index.html 離線瀏覽時也能完美運作，連線伺服器時則自動同步）
 const FALLBACK_STATE = {
   classes: [
@@ -130,11 +195,11 @@ const FALLBACK_STATE = {
     { id: "general", name: "綜合百科", code: "000", icon: "🌟", color: "#eab308", desc: "十萬個為什麼、圖鑑百科、博物館與跨領域奇聞" }
   ],
   students: [
-    { id: "S101", studentCode: "40101", seatNo: "01", name: "林小星", gradeClass: "四年忠班", role: "student", staffTitle: "", classId: "pangolin", avatarCustom: "", xp: 1480, badges: ["first_book", "breadth_4", "depth_lover", "critic_star"] },
-    { id: "S102", studentCode: "40102", seatNo: "02", name: "陳溪游", gradeClass: "四年忠班", role: "student", staffTitle: "", classId: "fish", avatarCustom: "", xp: 920, badges: ["first_book", "page_500"] },
-    { id: "S103", studentCode: "50105", seatNo: "05", name: "張山嵐", gradeClass: "五年孝班", role: "student", staffTitle: "", classId: "muntjac", avatarCustom: "", xp: 1750, badges: ["first_book", "breadth_4", "page_1000", "depth_lover"] },
-    { id: "S104", studentCode: "60108", seatNo: "08", name: "王藍翎", gradeClass: "六年仁班", role: "student", staffTitle: "", classId: "magpie", avatarCustom: "", xp: 2150, badges: ["first_book", "bookworm_5", "breadth_4", "breadth_all", "page_1000", "depth_lover", "critic_star"] },
-    { id: "S105", studentCode: "30112", seatNo: "12", name: "李天翔", gradeClass: "三年愛班", role: "student", staffTitle: "", classId: "eagle", avatarCustom: "", xp: 540, badges: ["first_book"] },
+    ...OFFICIAL_ROSTER_STUDENTS.map(s => ({ ...s, badges: [...s.badges] })),
+    { id: "S101", studentCode: "40101", seatNo: "01", name: "林小星", gradeClass: "示範版 四年忠班", role: "student", staffTitle: "", classId: "pangolin", avatarCustom: "", xp: 1480, badges: ["first_book", "breadth_4", "depth_lover", "critic_star"] },
+    { id: "S103", studentCode: "50105", seatNo: "05", name: "張山嵐", gradeClass: "示範版 五年孝班", role: "student", staffTitle: "", classId: "muntjac", avatarCustom: "", xp: 1750, badges: ["first_book", "breadth_4", "page_1000", "depth_lover"] },
+    { id: "S104", studentCode: "60108", seatNo: "08", name: "王藍翎", gradeClass: "示範版 六年仁班", role: "student", staffTitle: "", classId: "magpie", avatarCustom: "", xp: 2150, badges: ["first_book", "bookworm_5", "breadth_4", "breadth_all", "page_1000", "depth_lover", "critic_star"] },
+    { id: "S105", studentCode: "30112", seatNo: "12", name: "李天翔", gradeClass: "示範版 三年愛班", role: "student", staffTitle: "", classId: "eagle", avatarCustom: "", xp: 540, badges: ["first_book"] },
     { id: "T001", studentCode: "principal", seatNo: "-", name: "管理者校長", gradeClass: "校長室", role: "teacher", staffTitle: "管理者校長", classId: "eagle", avatarCustom: "", xp: 2600, badges: ["first_book", "breadth_all"] },
     { id: "T002", studentCode: "teacher", seatNo: "-", name: "管理者閱推教師", gradeClass: "圖書室", role: "teacher", staffTitle: "管理者閱推教師", classId: "magpie", avatarCustom: "", xp: 2600, badges: ["first_book", "breadth_all"] },
     { id: "T003", studentCode: "director", seatNo: "-", name: "管理者教務處主任", gradeClass: "教務處", role: "teacher", staffTitle: "管理者教務處主任", classId: "pangolin", avatarCustom: "", xp: 2600, badges: ["first_book", "breadth_all"] },
@@ -143,7 +208,7 @@ const FALLBACK_STATE = {
   ],
   reviews: [
     {
-      id: "R1001", studentId: "S101", studentName: "林小星", gradeClass: "四年忠班", seatNo: "01", classId: "pangolin",
+      id: "R1001", studentId: "S101", studentName: "林小星", gradeClass: "示範版 四年忠班", seatNo: "01", classId: "pangolin",
       bookTitle: "穿山甲的祕密森林", author: "林良 / 生態繪本團隊", category: "science", pages: 168, difficulty: 3, rating: 5,
       moodTags: ["感動落淚", "溫暖治癒", "知識滿滿"],
       promptSummary: "介紹臺灣穿山甲媽媽如何背著甲寶寶在雙溪淺山森林裡找尋白蟻、挖掘洞穴並躲避危險。",
@@ -153,7 +218,7 @@ const FALLBACK_STATE = {
       depthScore: 91, xpEarned: 250, likes: 16, teacherComment: "【管理者閱推教師】結合了我們雙溪在地的穿山甲生態觀察，心得寫得真棒！", createdAt: "2026-11-10T14:20:00+08:00"
     },
     {
-      id: "R1002", studentId: "S101", studentName: "林小星", gradeClass: "四年忠班", seatNo: "01", classId: "pangolin",
+      id: "R1002", studentId: "S101", studentName: "林小星", gradeClass: "示範版 四年忠班", seatNo: "01", classId: "pangolin",
       bookTitle: "淡蘭古道尋寶記", author: "雙溪文史工作室", category: "history_geo", pages: 210, difficulty: 3, rating: 5,
       moodTags: ["大開眼界", "熱血沸騰", "知識滿滿"],
       promptSummary: "主角跟著爺爺走訪雙溪渡船頭、打鐵舖與淡蘭古道石階，認識百年前先民挑擔走古道的歷史。",
@@ -163,7 +228,7 @@ const FALLBACK_STATE = {
       depthScore: 89, xpEarned: 240, likes: 12, teacherComment: "【管理者校長】很棒的家鄉文史探索！下次校外教學你可以當小導覽員喔！", createdAt: "2026-11-12T18:05:00+08:00"
     },
     {
-      id: "R1003", studentId: "S101", studentName: "林小星", gradeClass: "四年忠班", seatNo: "01", classId: "pangolin",
+      id: "R1003", studentId: "S101", studentName: "林小星", gradeClass: "示範版 四年忠班", seatNo: "01", classId: "pangolin",
       bookTitle: "神奇柑仔店：帶來幸福的錢天堂", author: "廣嶋玲子", category: "literature", pages: 176, difficulty: 3, rating: 5,
       moodTags: ["發人深省", "腦洞大開", "幽默風趣"],
       promptSummary: "幸運的客人才能找到錢天堂柑仔店，老闆娘紅子會賣給客人實現願望的神奇零食。",
@@ -173,7 +238,7 @@ const FALLBACK_STATE = {
       depthScore: 88, xpEarned: 220, likes: 15, teacherComment: "【管理者教學組長】把故事背後的寓意體會得很深刻！", createdAt: "2026-11-15T20:10:00+08:00"
     },
     {
-      id: "R1004", studentId: "S101", studentName: "林小星", gradeClass: "四年忠班", seatNo: "01", classId: "pangolin",
+      id: "R1004", studentId: "S101", studentName: "林小星", gradeClass: "示範版 四年忠班", seatNo: "01", classId: "pangolin",
       bookTitle: "給孩子的AI機器人未來百科", author: "科普少年編輯部", category: "applied_sci", pages: 192, difficulty: 4, rating: 4,
       moodTags: ["大開眼界", "腦洞大開", "知識滿滿"],
       promptSummary: "用圖解介紹人工智慧如何學習人類說話、辨識影像，以及未來機器人在醫療與生態保育上的應用。",
@@ -183,17 +248,7 @@ const FALLBACK_STATE = {
       depthScore: 90, xpEarned: 240, likes: 10, teacherComment: "", createdAt: "2026-11-16T16:40:00+08:00"
     },
     {
-      id: "R1005", studentId: "S102", studentName: "陳溪游", gradeClass: "四年忠班", seatNo: "02", classId: "fish",
-      bookTitle: "溪流裡的銀色閃電：臺灣淡水魚圖鑑", author: "陳義雄", category: "science", pages: 240, difficulty: 3, rating: 5,
-      moodTags: ["大開眼界", "知識滿滿"],
-      promptSummary: "介紹臺灣溪流常見的豆仔魚、苦花魚、溪哥與蝦虎，還有護魚封溪的成功故事。",
-      promptTakeaway: "雙溪有牡丹溪與平林溪交會，水質清澈才有這麼多泡泡魚（豆仔魚）游來游去，不能亂丟垃圾。",
-      promptQuote: "「清澈的溪水，是魚兒最美麗的家園。」",
-      reviewText: "【核心摘要】介紹臺灣溪流常見的豆仔魚、苦花魚、溪哥與蝦虎，還有護魚封溪的成功故事。\n【深刻啟發】雙溪有牡丹溪與平林溪交會，水質清澈才有這麼多泡泡魚（豆仔魚）游來游去，不能亂丟垃圾。\n【喜愛金句】「清澈的溪水，是魚兒最美麗的家園。」",
-      depthScore: 86, xpEarned: 230, likes: 14, teacherComment: "【管理者教務處主任】完全發揮了泡泡魚守護雙溪河岸的精神！", createdAt: "2026-11-14T11:30:00+08:00"
-    },
-    {
-      id: "R1006", studentId: "S104", studentName: "王藍翎", gradeClass: "六年仁班", seatNo: "08", classId: "magpie",
+      id: "R1006", studentId: "S104", studentName: "王藍翎", gradeClass: "示範版 六年仁班", seatNo: "08", classId: "magpie",
       bookTitle: "山谷裡的藍寶石：臺灣藍鵲家族日記", author: "劉克襄", category: "arts", pages: 260, difficulty: 4, rating: 5,
       moodTags: ["溫暖治癒", "感動落淚", "知識滿滿"],
       promptSummary: "透過優美的散文與生態插畫，記錄臺灣藍鵲「幫手制度」——哥哥姊姊會留下來幫忙照顧鳥巢裡的弟妹。",
@@ -369,6 +424,62 @@ window.autoDetectFolderImage = function(imgEl, classId, className, stageNum, sta
 // ============================================================================
 // 資料載入與雙模同步 (全端 API 優先 + 獨立自訂圖庫永久保留)
 // ============================================================================
+const DEMO_STUDENT_IDS = new Set(["S101", "S103", "S104", "S105"]);
+
+function sanitizeDemoAccountsInState(state) {
+  let changed = false;
+  if (Array.isArray(state.students)) {
+    const beforeLen = state.students.length;
+    state.students = state.students.filter(s => {
+      if (s.id === "S102") return false;
+      const gc = String(s.gradeClass || "").replace(/^示範版\s*/, "");
+      if (s.role !== "teacher" && gc === "四年忠班" && String(s.seatNo || "") === "02") return false;
+      return true;
+    });
+    if (state.students.length !== beforeLen) changed = true;
+
+    state.students.forEach(s => {
+      if (DEMO_STUDENT_IDS.has(s.id) && s.gradeClass && !String(s.gradeClass).startsWith("示範版")) {
+        s.gradeClass = `示範版 ${s.gradeClass}`;
+        changed = true;
+      }
+    });
+
+    // 自動匯入尚未存在於資料庫的 30 位上林國小正式名冊學生（不覆蓋已更改年級/座號或已累積經驗值的學生）
+    const deletedIds = new Set(Array.isArray(state.deletedRosterIds) ? state.deletedRosterIds : []);
+    const missingRoster = [];
+    OFFICIAL_ROSTER_STUDENTS.forEach(rs => {
+      if (deletedIds.has(rs.id)) return;
+      const exists = state.students.some(s => s.role !== "teacher" && (s.id === rs.id || s.name === rs.name));
+      if (!exists) {
+        missingRoster.push({ ...rs, badges: [...rs.badges] });
+      }
+    });
+    if (missingRoster.length > 0) {
+      state.students = [...missingRoster, ...state.students];
+      changed = true;
+    }
+  }
+  if (Array.isArray(state.reviews)) {
+    const beforeRevLen = state.reviews.length;
+    state.reviews = state.reviews.filter(r => {
+      if (r.studentId === "S102" || r.id === "R1005") return false;
+      const gc = String(r.gradeClass || "").replace(/^示範版\s*/, "");
+      if (gc === "四年忠班" && String(r.seatNo || "") === "02") return false;
+      return true;
+    });
+    if (state.reviews.length !== beforeRevLen) changed = true;
+
+    state.reviews.forEach(r => {
+      if (DEMO_STUDENT_IDS.has(r.studentId) && r.gradeClass && !String(r.gradeClass).startsWith("示範版")) {
+        r.gradeClass = `示範版 ${r.gradeClass}`;
+        changed = true;
+      }
+    });
+  }
+  return changed;
+}
+
 function ensureValidAppState(raw) {
   const base = JSON.parse(JSON.stringify(FALLBACK_STATE));
   if (!raw || typeof raw !== "object") return base;
@@ -376,6 +487,7 @@ function ensureValidAppState(raw) {
   if (!Array.isArray(raw.categories) || raw.categories.length === 0) raw.categories = base.categories;
   if (!Array.isArray(raw.students) || raw.students.length === 0) raw.students = base.students;
   if (!Array.isArray(raw.reviews) || raw.reviews.length === 0) raw.reviews = base.reviews;
+  sanitizeDemoAccountsInState(raw);
   return raw;
 }
 
@@ -397,7 +509,12 @@ async function loadAppState() {
         const initRes = await callCloudGasPost({ action: "init_or_sync", state: appState });
         if (initRes && initRes.state) remoteData = initRes.state;
       }
+      const hadLegacyDemo = remoteData && sanitizeDemoAccountsInState(remoteData);
       appState = ensureValidAppState(remoteData);
+      if (hadLegacyDemo) {
+        // 若雲端試算表仍留有舊版四年忠班02號或尚未標示「示範版」，自動同步寫回雲端
+        callCloudGasPost({ action: "init_or_sync", state: appState }).catch(() => {});
+      }
       isCloudGasOnline = true;
       isBackendOnline = false;
       if (syncPill) {
@@ -646,6 +763,7 @@ function renderAll() {
     renderReviewsWall,
     renderLeaderboard,
     renderTeacherWorkshop,
+    renderTeacherRosterManager,
     convertAllRubyToRightSideZhuyin
   ];
   tasks.forEach(fn => {
@@ -659,28 +777,46 @@ function renderAll() {
 
 function renderStudentSwitcher() {
   const sel = document.getElementById("studentSwitcher");
-  const studentsList = appState.students.filter(s => s.role !== "teacher");
+  const studentsList = appState.students.filter(s => s.role !== "teacher").slice().sort(compareStudentsByClassAndSeat);
   const teachersList = appState.students.filter(s => s.role === "teacher");
 
-  const stuOptions = studentsList.map(s => {
+  const grouped = new Map();
+  const demoList = [];
+  studentsList.forEach(s => {
+    const gc = String(s.gradeClass || "未分班");
+    if (gc.startsWith("示範版")) {
+      demoList.push(s);
+    } else {
+      if (!grouped.has(gc)) grouped.set(gc, []);
+      grouped.get(gc).push(s);
+    }
+  });
+
+  const formatStuOpt = (s) => {
     const lv = getLevelInfo(s.xp).level;
     const seatLabel = s.seatNo && s.seatNo !== "-" ? `${s.seatNo}號 ` : "";
-    return `<option value="${s.id}" ${s.id === currentStudentId ? "selected" : ""}>🎒 學生｜${s.gradeClass} ${seatLabel}${s.name} (Lv.${lv})</option>`;
-  }).join("");
+    return `<option value="${s.id}" ${s.id === currentStudentId ? "selected" : ""}>🎒 ${escapeHtml(s.gradeClass)} ${escapeHtml(seatLabel)}${escapeHtml(s.name)} (Lv.${lv})</option>`;
+  };
+
+  let html = "";
+  Array.from(grouped.keys())
+    .sort((a, b) => getGradeClassSortWeight(a) - getGradeClassSortWeight(b) || a.localeCompare(b, "zh-Hant"))
+    .forEach(gc => {
+      const members = grouped.get(gc);
+      html += `<optgroup label="🏫 ${escapeHtml(gc)}（${members.length}人）">${members.map(formatStuOpt).join("")}</optgroup>`;
+    });
+
+  if (demoList.length > 0) {
+    html += `<optgroup label="✨ 示範版體驗帳號">${demoList.map(formatStuOpt).join("")}</optgroup>`;
+  }
 
   const teaOptions = teachersList.map(t => {
     const titleLabel = t.staffTitle || t.name;
-    return `<option value="${t.id}" ${t.id === currentStudentId ? "selected" : ""}>👩‍🏫 師長｜${titleLabel}（${t.name}）</option>`;
+    return `<option value="${t.id}" ${t.id === currentStudentId ? "selected" : ""}>👩‍🏫 師長｜${escapeHtml(titleLabel)}（${escapeHtml(t.name)}）</option>`;
   }).join("");
 
-  sel.innerHTML = `
-    <optgroup label="🎒 學生端帳號（班級 / 座號 / 姓名）">
-      ${stuOptions}
-    </optgroup>
-    <optgroup label="👩‍🏫 教師與管理者端身分">
-      ${teaOptions}
-    </optgroup>
-  `;
+  html += `<optgroup label="👩‍🏫 教師與管理者端身分">${teaOptions}</optgroup>`;
+  sel.innerHTML = html;
 }
 
 function renderHeroBanner() {
@@ -1591,12 +1727,321 @@ window.switchLoginIdentityMode = function(mode) {
   document.getElementById("teacherLoginForm").style.display = isStudent ? "none" : "block";
 };
 
-window.quickFillStudentLogin = function(gradeClass, seatNo, name, classId) {
-  document.getElementById("stuGradeInput").value = gradeClass;
-  document.getElementById("stuSeatInput").value = seatNo;
-  document.getElementById("stuNameInput").value = name;
+let loginSelectedClassFilter = "";
+let loginSelectedStudentId = "";
+
+function normalizeSeatNo(val) {
+  const s = String(val || "").trim();
+  if (!s) return "01";
+  return /^\d$/.test(s) ? "0" + s : s;
+}
+
+window.quickFillStudentLogin = function(gradeClass, seatNo, name, classId, studentId = "") {
+  loginSelectedStudentId = studentId || "";
+  const gEl = document.getElementById("stuGradeInput");
+  const sEl = document.getElementById("stuSeatInput");
+  const nEl = document.getElementById("stuNameInput");
   const sel = document.getElementById("stuClassSelect");
+  const hint = document.getElementById("loginEditModeHint");
+  if (gEl) gEl.value = gradeClass;
+  if (sEl) sEl.value = seatNo;
+  if (nEl) nEl.value = name;
   if (sel && classId) sel.value = classId;
+  if (hint) {
+    hint.textContent = studentId
+      ? `✅ 已選擇「${gradeClass} ${seatNo}號 ${name}」— 若需更改年級/班級或座號，直接修改下方欄位再按進入即可更新！`
+      : `✨ 可直接輸入新學生資料建立帳號，或點選上方名冊快速帶入。`;
+  }
+  document.querySelectorAll("#loginRosterChips .quick-chip").forEach(chip => {
+    chip.classList.toggle("active-roster-chip", Boolean(studentId) && chip.dataset.sid === studentId);
+  });
+};
+
+window.prepareNewStudentLogin = function() {
+  loginSelectedStudentId = "";
+  const gEl = document.getElementById("stuGradeInput");
+  const sEl = document.getElementById("stuSeatInput");
+  const nEl = document.getElementById("stuNameInput");
+  const hint = document.getElementById("loginEditModeHint");
+  if (gEl && (!gEl.value || gEl.value.startsWith("示範版"))) {
+    gEl.value = document.body.classList.contains("junior-mode") ? "一年甲班" : "四年甲班";
+  }
+  if (sEl) sEl.value = "";
+  if (nEl) {
+    nEl.value = "";
+    nEl.focus();
+  }
+  if (hint) {
+    hint.textContent = "➕ 新增學生模式：請輸入新學生的班級（年級）、座號與姓名，按下方按鈕即可新增並登入！";
+  }
+  document.querySelectorAll("#loginRosterChips .quick-chip").forEach(chip => {
+    chip.classList.remove("active-roster-chip");
+  });
+};
+
+window.selectLoginClassTab = function(clsName) {
+  loginSelectedClassFilter = clsName;
+  renderLoginRosterPicker();
+};
+
+function renderLoginRosterPicker() {
+  const tabsEl = document.getElementById("loginClassTabs");
+  const chipsEl = document.getElementById("loginRosterChips");
+  if (!tabsEl || !chipsEl) return;
+
+  const allStudents = (appState.students || []).filter(s => s.role !== "teacher").slice().sort(compareStudentsByClassAndSeat);
+  const classNames = [];
+  let hasDemo = false;
+  allStudents.forEach(s => {
+    const gc = String(s.gradeClass || "未分班");
+    if (gc.startsWith("示範版")) {
+      hasDemo = true;
+    } else if (!classNames.includes(gc)) {
+      classNames.push(gc);
+    }
+  });
+  classNames.sort((a, b) => getGradeClassSortWeight(a) - getGradeClassSortWeight(b) || a.localeCompare(b, "zh-Hant"));
+
+  if (!loginSelectedClassFilter || (loginSelectedClassFilter !== "__DEMO__" && !classNames.includes(loginSelectedClassFilter))) {
+    const cur = getCurrentStudent();
+    if (cur && cur.role !== "teacher" && cur.gradeClass && !String(cur.gradeClass).startsWith("示範版") && classNames.includes(cur.gradeClass)) {
+      loginSelectedClassFilter = cur.gradeClass;
+    } else if (document.body.classList.contains("junior-mode") && classNames.includes("一年甲班")) {
+      loginSelectedClassFilter = "一年甲班";
+    } else {
+      loginSelectedClassFilter = classNames[0] || "__DEMO__";
+    }
+  }
+
+  let tabsHtml = classNames.map(cn =>
+    `<button type="button" class="roster-class-tab ${loginSelectedClassFilter === cn ? "active" : ""}" onclick="selectLoginClassTab('${escapeHtml(cn)}')">${escapeHtml(cn)}</button>`
+  ).join("");
+  if (hasDemo) {
+    tabsHtml += `<button type="button" class="roster-class-tab ${loginSelectedClassFilter === "__DEMO__" ? "active" : ""}" onclick="selectLoginClassTab('__DEMO__')">✨ 示範版</button>`;
+  }
+  tabsHtml += `<button type="button" class="roster-class-tab add-new-tab" onclick="prepareNewStudentLogin()">➕ 新增學生</button>`;
+  tabsEl.innerHTML = tabsHtml;
+
+  const list = allStudents.filter(s => {
+    const gc = String(s.gradeClass || "");
+    return loginSelectedClassFilter === "__DEMO__" ? gc.startsWith("示範版") : gc === loginSelectedClassFilter;
+  });
+
+  if (list.length === 0) {
+    chipsEl.innerHTML = `<span style="font-size:0.8rem; color:#64748b;">此班級目前尚無學生，可點「➕ 新增學生」建立。</span>`;
+  } else {
+    chipsEl.innerHTML = list.map(s => {
+      const seatLabel = s.seatNo && s.seatNo !== "-" ? `${s.seatNo}號 ` : "";
+      const safeGc = escapeHtml(s.gradeClass).replace(/'/g, "\\'");
+      const safeSeat = escapeHtml(s.seatNo || "01").replace(/'/g, "\\'");
+      const safeName = escapeHtml(s.name).replace(/'/g, "\\'");
+      const safeCid = escapeHtml(s.classId || "pangolin").replace(/'/g, "\\'");
+      const isActive = loginSelectedStudentId === s.id;
+      return `<span class="quick-chip ${isActive ? "active-roster-chip" : ""}" data-sid="${escapeHtml(s.id)}" onclick="quickFillStudentLogin('${safeGc}','${safeSeat}','${safeName}','${safeCid}','${escapeHtml(s.id)}')">🎒 ${escapeHtml(seatLabel)}${escapeHtml(s.name)}</span>`;
+    }).join("");
+  }
+}
+
+// ============================================================================
+// 教師端：全校學生名冊管理（新增學生 / 更改年級班級與座號 / 新學年升級 / 移除）
+// ============================================================================
+async function persistRosterChangeToCloud() {
+  saveLocalBackup();
+  if (isCloudGasOnline) {
+    try {
+      await callCloudGasPost({ action: "init_or_sync", state: appState });
+    } catch (e) {
+      console.warn("Cloud GAS roster sync failed:", e);
+    }
+  }
+}
+
+window.renderTeacherRosterManager = function() {
+  const tbody = document.getElementById("teacherRosterTbody");
+  const filterSel = document.getElementById("rosterClassFilter");
+  const countBadge = document.getElementById("rosterTotalCountBadge");
+  if (!tbody) return;
+
+  const allStudents = (appState.students || []).filter(s => s.role !== "teacher").slice().sort(compareStudentsByClassAndSeat);
+  const realCount = allStudents.filter(s => !String(s.gradeClass || "").startsWith("示範版")).length;
+  if (countBadge) countBadge.textContent = `共 ${realCount} 位正式學生`;
+
+  if (filterSel) {
+    const prevVal = filterSel.value || "all";
+    const classSet = [];
+    allStudents.forEach(s => {
+      const gc = String(s.gradeClass || "未分班");
+      if (!classSet.includes(gc)) classSet.push(gc);
+    });
+    classSet.sort((a, b) => getGradeClassSortWeight(a) - getGradeClassSortWeight(b) || a.localeCompare(b, "zh-Hant"));
+    filterSel.innerHTML = `<option value="all">全部班級（${allStudents.length}人）</option>` +
+      classSet.map(gc => {
+        const cnt = allStudents.filter(s => String(s.gradeClass || "") === gc).length;
+        return `<option value="${escapeHtml(gc)}">${escapeHtml(gc)}（${cnt}人）</option>`;
+      }).join("");
+    if (prevVal === "all" || classSet.includes(prevVal)) {
+      filterSel.value = prevVal;
+    }
+  }
+
+  const filterClass = filterSel ? filterSel.value : "all";
+  const kwEl = document.getElementById("rosterSearchInput");
+  const keyword = kwEl ? kwEl.value.trim().toLowerCase() : "";
+
+  const filtered = allStudents.filter(s => {
+    if (filterClass && filterClass !== "all" && String(s.gradeClass || "") !== filterClass) return false;
+    if (keyword) {
+      const hay = `${s.gradeClass} ${s.seatNo} ${s.name}`.toLowerCase();
+      if (!hay.includes(keyword)) return false;
+    }
+    return true;
+  });
+
+  const classMap = {};
+  (appState.classes || []).forEach(c => { classMap[c.id] = c.name; });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:1rem;">找不到符合條件的學生資料。</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(s => {
+    const lv = getLevelInfo(s.xp).level;
+    const sid = escapeHtml(s.id);
+    return `
+      <tr>
+        <td>
+          <input type="text" id="roster_gc_${sid}" list="gradeClassDatalist" value="${escapeHtml(s.gradeClass)}" style="padding:0.35rem 0.55rem; font-size:0.84rem; min-width:118px;" />
+        </td>
+        <td>
+          <input type="text" id="roster_seat_${sid}" value="${escapeHtml(s.seatNo || "")}" style="padding:0.35rem 0.5rem; font-size:0.84rem; width:64px; text-align:center;" />
+        </td>
+        <td>
+          <input type="text" id="roster_name_${sid}" value="${escapeHtml(s.name)}" style="padding:0.35rem 0.55rem; font-size:0.84rem; min-width:92px; font-weight:800;" />
+        </td>
+        <td style="font-size:0.82rem; color:#4d7c0f; white-space:nowrap;">${escapeHtml(classMap[s.classId] || s.classId)}</td>
+        <td style="font-size:0.82rem; white-space:nowrap;"><strong>Lv.${lv}</strong> <small style="color:#64748b;">(${Number(s.xp || 0)} XP)</small></td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn-primary" style="padding:0.32rem 0.65rem; font-size:0.78rem;" onclick="saveStudentRowFromTeacherPanel('${sid}')">💾 儲存</button>
+          <button type="button" class="btn-outline" style="padding:0.32rem 0.55rem; font-size:0.78rem; color:#b91c1c; border-color:#fecaca;" onclick="deleteStudentFromTeacherPanel('${sid}')">🗑️</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+};
+
+window.addStudentFromTeacherPanel = async function() {
+  const gradeSel = document.getElementById("newStuGradeSelect");
+  const roomInput = document.getElementById("newStuClassRoomInput");
+  const seatInput = document.getElementById("newStuSeatInput");
+  const nameInput = document.getElementById("newStuNameInput");
+  const charSel = document.getElementById("newStuCharSelect");
+
+  const gradePart = gradeSel ? gradeSel.value : "一年";
+  const roomPart = (roomInput ? roomInput.value.trim() : "甲班") || "甲班";
+  const gradeClass = gradePart === "自訂" ? roomPart : `${gradePart}${roomPart}`;
+  const seatNo = normalizeSeatNo(seatInput ? seatInput.value : "01");
+  const name = nameInput ? nameInput.value.trim() : "";
+  const classId = charSel ? charSel.value : "pangolin";
+
+  if (!name) {
+    alert("請輸入新學生的姓名！");
+    return;
+  }
+
+  const newStu = {
+    id: "STU_" + Date.now(),
+    studentCode: `${gradeClass}_${seatNo}`,
+    seatNo,
+    name,
+    gradeClass,
+    role: "student",
+    staffTitle: "",
+    classId,
+    avatarCustom: "",
+    xp: 0,
+    badges: []
+  };
+  appState.students.push(newStu);
+  await persistRosterChangeToCloud();
+
+  if (nameInput) nameInput.value = "";
+  if (seatInput) seatInput.value = "";
+  renderAll();
+  alert(`✅ 已成功新增學生「${gradeClass} ${seatNo}號 ${name}」並同步名冊！`);
+};
+
+window.saveStudentRowFromTeacherPanel = async function(studentId) {
+  const stu = appState.students.find(s => s.id === studentId);
+  if (!stu) return;
+  const gcEl = document.getElementById(`roster_gc_${studentId}`);
+  const seatEl = document.getElementById(`roster_seat_${studentId}`);
+  const nameEl = document.getElementById(`roster_name_${studentId}`);
+
+  const newGc = gcEl ? gcEl.value.trim() : stu.gradeClass;
+  const newSeat = normalizeSeatNo(seatEl ? seatEl.value : stu.seatNo);
+  const newName = nameEl ? nameEl.value.trim() : stu.name;
+  if (!newGc || !newName) {
+    alert("班級與姓名不可空白喔！");
+    return;
+  }
+
+  stu.gradeClass = newGc;
+  stu.seatNo = newSeat;
+  stu.name = newName;
+  stu.studentCode = `${newGc}_${newSeat}`;
+
+  (appState.reviews || []).forEach(r => {
+    if (r.studentId === studentId) {
+      r.gradeClass = newGc;
+      r.seatNo = newSeat;
+      r.studentName = newName;
+    }
+  });
+
+  await persistRosterChangeToCloud();
+  renderAll();
+  alert(`💾 已更新「${newGc} ${newSeat}號 ${newName}」的班級與座號並同步！`);
+};
+
+window.deleteStudentFromTeacherPanel = async function(studentId) {
+  const stu = appState.students.find(s => s.id === studentId);
+  if (!stu) return;
+  if (!confirm(`確定要從名冊中移除「${stu.gradeClass} ${stu.seatNo}號 ${stu.name}」嗎？`)) return;
+
+  appState.students = appState.students.filter(s => s.id !== studentId);
+  if (!Array.isArray(appState.deletedRosterIds)) appState.deletedRosterIds = [];
+  if (!appState.deletedRosterIds.includes(studentId)) appState.deletedRosterIds.push(studentId);
+  if (currentStudentId === studentId && appState.students.length > 0) {
+    currentStudentId = appState.students[0].id;
+    localStorage.setItem(CURRENT_USER_KEY, currentStudentId);
+  }
+  await persistRosterChangeToCloud();
+  renderAll();
+};
+
+window.promoteAllStudentsGrade = async function() {
+  if (!confirm("確定要為全校正式學生執行「新學年一鍵升級」嗎？\n\n一年→二年、二年→三年、三年→四年、四年→五年、五年→六年，六年級將標記為「畢業班」。（示範版帳號不受影響，升級後仍可個別修改座號與班級）")) {
+    return;
+  }
+  const mapGrade = { "一年": "二年", "二年": "三年", "三年": "四年", "四年": "五年", "五年": "六年", "六年": "畢業" };
+  let count = 0;
+  appState.students.forEach(s => {
+    if (s.role === "teacher") return;
+    const gc = String(s.gradeClass || "");
+    if (gc.startsWith("示範版")) return;
+    const prefix = gc.slice(0, 2);
+    if (mapGrade[prefix]) {
+      s.gradeClass = mapGrade[prefix] + gc.slice(2);
+      count++;
+      (appState.reviews || []).forEach(r => {
+        if (r.studentId === s.id) r.gradeClass = s.gradeClass;
+      });
+    }
+  });
+  await persistRosterChangeToCloud();
+  renderAll();
+  alert(`🎓 已完成 ${count} 位學生的新學年升級！若有分班或座號異動，可直接在下方表格調整後按「💾 儲存」。`);
 };
 
 // ============================================================================
@@ -1847,7 +2292,7 @@ window.toggleJuniorVoiceRecording = async function() {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     juniorAudioChunks = [];
     const options = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-      ? { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 16000 }
+      ? { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 12000 }
       : {};
     juniorMediaRecorder = new MediaRecorder(stream, options);
 
@@ -1858,6 +2303,9 @@ window.toggleJuniorVoiceRecording = async function() {
     juniorMediaRecorder.onstop = function() {
       clearInterval(juniorRecTimerInterval);
       stream.getTracks().forEach(t => t.stop());
+      if (juniorSpeechRec) {
+        try { juniorSpeechRec.stop(); } catch (e) {}
+      }
 
       const blob = new Blob(juniorAudioChunks, { type: juniorMediaRecorder.mimeType || "audio/webm" });
       const reader = new FileReader();
@@ -1873,26 +2321,34 @@ window.toggleJuniorVoiceRecording = async function() {
       };
       reader.readAsDataURL(blob);
 
+      const doneMin = String(Math.floor(juniorRecSeconds / 60)).padStart(2, "0");
+      const doneSec = String(juniorRecSeconds % 60).padStart(2, "0");
+      if (timerBadge) timerBadge.textContent = `✅ 已錄製 ${doneMin}:${doneSec}`;
+
       if (btn) {
         btn.classList.remove("recording");
-        btn.innerHTML = `🔴 錄音已完成！（可點此重新錄音）`;
+        btn.innerHTML = `🔴 <ruby>錄<rt>ㄌㄨˋ</rt>音<rt>ㄧㄣ</rt>完<rt>ㄨㄢˊ</rt>成<rt>ㄔㄥˊ</rt>！<rt></rt>（<rt></rt>可<rt>ㄎㄜˇ</rt>點<rt>ㄉㄧㄢˇ</rt>此<rt>ㄘˇ</rt>重<rt>ㄔㄨㄥˊ</rt>錄<rt>ㄌㄨˋ</rt>）<rt></rt></ruby>`;
+        convertAllRubyToRightSideZhuyin();
       }
     };
 
     juniorMediaRecorder.start();
     juniorRecSeconds = 0;
+    const MAX_JUNIOR_REC_SECONDS = 180; // 最長可錄製 3 分鐘（180 秒），讓低年級學生從容說故事
     if (btn) {
       btn.classList.add("recording");
-      btn.innerHTML = `⏹️ 正在錄音中... 說完請點這裡停止`;
+      btn.innerHTML = `⏹️ <ruby>正<rt>ㄓㄥˋ</rt>在<rt>ㄗㄞˋ</rt>錄<rt>ㄌㄨˋ</rt>音<rt>ㄧㄣ</rt>中<rt>ㄓㄨㄥ</rt>... <rt></rt>說<rt>ㄕㄨㄛ</rt>完<rt>ㄨㄢˊ</rt>點<rt>ㄉㄧㄢˇ</rt>這<rt>ㄓㄜˋ</rt>裡<rt>ㄌㄧˇ</rt>停<rt>ㄊㄧㄥˊ</rt>止<rt>ㄓˇ</rt></ruby>`;
+      convertAllRubyToRightSideZhuyin();
     }
-    if (timerBadge) timerBadge.textContent = `🔴 錄音中 00:00`;
+    if (timerBadge) timerBadge.textContent = `🔴 錄音中 00:00 / 03:00`;
 
     juniorRecTimerInterval = setInterval(() => {
       juniorRecSeconds++;
-      const secStr = String(juniorRecSeconds).padStart(2, "0");
-      if (timerBadge) timerBadge.textContent = `🔴 錄音中 00:${secStr}`;
-      // 最長錄音 45 秒自動停止，確保雲端試算表同步流暢
-      if (juniorRecSeconds >= 45 && juniorMediaRecorder && juniorMediaRecorder.state === "recording") {
+      const minStr = String(Math.floor(juniorRecSeconds / 60)).padStart(2, "0");
+      const secStr = String(juniorRecSeconds % 60).padStart(2, "0");
+      if (timerBadge) timerBadge.textContent = `🔴 錄音中 ${minStr}:${secStr} / 03:00`;
+      // 最長錄音 3 分鐘（180 秒）自動停止，讓低年級學生有充裕的 2~3 分鐘分享時間
+      if (juniorRecSeconds >= MAX_JUNIOR_REC_SECONDS && juniorMediaRecorder && juniorMediaRecorder.state === "recording") {
         juniorMediaRecorder.stop();
       }
     }, 1000);
@@ -1920,6 +2376,12 @@ window.toggleJuniorVoiceRecording = async function() {
             }
           }
         };
+        // 若語音辨識在 2~3 分鐘錄音途中因停頓自動中斷，錄音仍在進行時自動續接
+        juniorSpeechRec.onend = function() {
+          if (juniorMediaRecorder && juniorMediaRecorder.state === "recording") {
+            try { juniorSpeechRec.start(); } catch (ignore) {}
+          }
+        };
         juniorSpeechRec.start();
       } catch (ignore) {}
     }
@@ -1938,10 +2400,11 @@ window.clearJuniorVoiceRecording = function() {
   if (audioEl) audioEl.src = "";
   if (previewWrap) previewWrap.style.display = "none";
   if (clearBtn) clearBtn.style.display = "none";
-  if (timerBadge) timerBadge.textContent = "⏱️ 00:00 (最長 45 秒)";
+  if (timerBadge) timerBadge.textContent = "⏱️ 00:00 (最長 3 分鐘)";
   if (btn) {
     btn.classList.remove("recording");
-    btn.innerHTML = `🔴 點這裡開始錄音說故事`;
+    btn.innerHTML = `🔴 <ruby>點<rt>ㄉㄧㄢˇ</rt>這<rt>ㄓㄜˋ</rt>裡<rt>ㄌㄧˇ</rt>開<rt>ㄎㄞ</rt>始<rt>ㄕˇ</rt>錄<rt>ㄌㄨˋ</rt>音<rt>ㄧㄣ</rt>說<rt>ㄕㄨㄛ</rt>故<rt>ㄍㄨˋ</rt>事<rt>ㄕˋ</rt></ruby>`;
+    convertAllRubyToRightSideZhuyin();
   }
   updateLiveQuestPreview();
 };
@@ -2173,6 +2636,13 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btnOpenLogin").addEventListener("click", () => {
     const stuClassSel = document.getElementById("stuClassSelect");
     stuClassSel.innerHTML = appState.classes.map(c => `<option value="${c.id}">${c.name}（${c.species || c.element}）</option>`).join("");
+    const cur = getCurrentStudent();
+    if (cur && cur.role !== "teacher") {
+      quickFillStudentLogin(cur.gradeClass || "一年甲班", cur.seatNo || "01", cur.name || "", cur.classId || "pangolin", cur.id);
+    } else {
+      loginSelectedStudentId = "";
+    }
+    renderLoginRosterPicker();
     document.getElementById("loginModal").classList.add("show");
   });
 
@@ -2184,72 +2654,89 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 學生端表單提交（班級、座號、姓名）
+  // 學生端表單提交（支援從名冊登入、更改年級/班級與座號、以及新增新學生）
   document.getElementById("studentLoginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const gradeClass = document.getElementById("stuGradeInput").value.trim() || "四年忠班";
-    const seatNo = document.getElementById("stuSeatInput").value.trim() || "01";
+    const gradeClass = document.getElementById("stuGradeInput").value.trim() || "一年甲班";
+    const seatNo = normalizeSeatNo(document.getElementById("stuSeatInput").value);
     const name = document.getElementById("stuNameInput").value.trim();
     const classId = document.getElementById("stuClassSelect").value || "pangolin";
     if (!name) return;
 
+    let existing = null;
+    if (loginSelectedStudentId) {
+      existing = appState.students.find(s => s.role !== "teacher" && s.id === loginSelectedStudentId);
+      // 若使用者手動把名字改成另一位不同學生，避免誤覆蓋原學生
+      if (existing && existing.name !== name) {
+        existing = appState.students.find(s => s.role !== "teacher" && s.name === name && s.gradeClass === gradeClass)
+          || appState.students.find(s => s.role !== "teacher" && s.name === name)
+          || null;
+      }
+    }
+    if (!existing) {
+      existing = appState.students.find(s => s.role !== "teacher" && s.name === name && s.gradeClass === gradeClass)
+        || appState.students.find(s => s.role !== "teacher" && s.name === name);
+    }
+
+    if (existing) {
+      existing.gradeClass = gradeClass;
+      existing.seatNo = seatNo;
+      existing.classId = classId;
+      existing.studentCode = `${gradeClass}_${seatNo}`;
+      (appState.reviews || []).forEach(r => {
+        if (r.studentId === existing.id) {
+          r.gradeClass = gradeClass;
+          r.seatNo = seatNo;
+        }
+      });
+    } else {
+      existing = {
+        id: "STU_" + Date.now(),
+        studentCode: `${gradeClass}_${seatNo}`,
+        seatNo,
+        name,
+        gradeClass,
+        role: "student",
+        staffTitle: "",
+        classId,
+        avatarCustom: "",
+        xp: 0,
+        badges: []
+      };
+      appState.students.push(existing);
+    }
+
+    currentStudentId = existing.id;
+    localStorage.setItem(CURRENT_USER_KEY, currentStudentId);
+    saveLocalBackup();
+
     if (isCloudGasOnline) {
-      const data = await callCloudGasPost({ identityMode: "student", action: "login", gradeClass, seatNo, name, classId });
-      if (data.ok && data.state) {
-        appState = ensureValidAppState(data.state);
-        applyCustomImageMapToState(appState);
-        currentStudentId = data.student.id;
-        localStorage.setItem(CURRENT_USER_KEY, currentStudentId);
-        saveLocalBackup();
-        closeLoginModal();
-        renderAll();
+      try {
+        await callCloudGasPost({ action: "init_or_sync", state: appState });
+      } catch (err) {
+        console.warn("Cloud GAS sync failed:", err);
       }
     } else if (isBackendOnline) {
-      const res = await fetch("/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identityMode: "student", gradeClass, seatNo, name, classId })
-      });
-      const data = await res.json();
-      if (data.ok) {
-        appState = data.state;
-        applyCustomImageMapToState(appState);
-        currentStudentId = data.student.id;
-        localStorage.setItem(CURRENT_USER_KEY, currentStudentId);
-        closeLoginModal();
-        renderAll();
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identityMode: "student", gradeClass, seatNo, name, classId })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          appState = ensureValidAppState(data.state);
+          applyCustomImageMapToState(appState);
+          currentStudentId = data.student.id;
+          localStorage.setItem(CURRENT_USER_KEY, currentStudentId);
+        }
+      } catch (err) {
+        console.warn("Backend login failed:", err);
       }
-    } else {
-      let existing = appState.students.find(s => s.role !== "teacher" && s.name === name && s.gradeClass === gradeClass);
-      if (!existing) {
-        existing = appState.students.find(s => s.role !== "teacher" && s.name === name);
-      }
-      if (!existing) {
-        existing = {
-          id: "S" + Date.now(),
-          studentCode: `${gradeClass}_${seatNo}`,
-          seatNo,
-          name,
-          gradeClass,
-          role: "student",
-          staffTitle: "",
-          classId,
-          avatarCustom: "",
-          xp: 0,
-          badges: []
-        };
-        appState.students.push(existing);
-      } else {
-        existing.gradeClass = gradeClass;
-        existing.seatNo = seatNo;
-        existing.classId = classId;
-      }
-      saveLocalBackup();
-      currentStudentId = existing.id;
-      localStorage.setItem(CURRENT_USER_KEY, currentStudentId);
-      closeLoginModal();
-      renderAll();
     }
+
+    closeLoginModal();
+    renderAll();
   });
 
   // 教師與管理者端表單提交（管理者校長、管理者閱推教師、管理者教務處主任、管理者教學組長、教師）

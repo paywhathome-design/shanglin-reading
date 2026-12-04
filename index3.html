@@ -13,35 +13,41 @@
     <div class="header-bg-photo" style="background-image: url('./assets/images/group_photo.jpg');"></div>
     <div class="header-bg-overlay"></div>
 
-    <div class="navbar-inner">
-      <div class="brand-logo">
-        <div class="brand-emblem school-logo-emblem" title="新北市雙溪區上林國小校徽">
-          <img src="./assets/images/school_logo.png" alt="上林國小校徽" class="brand-school-logo-img" />
+    <div class="navbar-inner navbar-two-rows">
+      <!-- 第一列：校徽標題 ＋ 學生登錄（挪到最前面）與系統工具 -->
+      <div class="navbar-row navbar-row-top">
+        <div class="brand-logo">
+          <div class="brand-emblem school-logo-emblem" title="新北市雙溪區上林國小校徽">
+            <img src="./assets/images/school_logo.png" alt="上林國小校徽" class="brand-school-logo-img" />
+          </div>
+          <div class="brand-group-photo-pill" onclick="openGroupPhotoModal()" title="點擊放大檢視「美好上林」師生團體照">
+            <img src="./assets/images/group_photo.jpg" alt="上林國小師生團體照" />
+          </div>
+          <div class="brand-title">
+            <h1>上林閱讀生態系</h1>
+            <p>雙溪生態角色 × 閱讀廣度與深度</p>
+          </div>
         </div>
-        <div class="brand-group-photo-pill" onclick="openGroupPhotoModal()" title="點擊放大檢視「美好上林」師生團體照">
-          <img src="./assets/images/group_photo.jpg" alt="上林國小師生團體照" />
-        </div>
-        <div class="brand-title">
-          <h1>上林閱讀生態系</h1>
-          <p>雙溪生態角色 × 閱讀廣度與深度</p>
+
+        <div class="user-switcher">
+          <button id="btnOpenLogin" class="btn-login-modal">🔑 學生登錄 / 教師</button>
+          <select id="studentSwitcher" class="account-select" title="快速切換展示身分與帳號"></select>
+          <a href="./index4.html" class="btn-outline" style="padding:0.3rem 0.6rem; font-size:0.76rem; text-decoration:none; background:#fef9c3; border-color:#facc15; color:#854d0e;" title="切換至低年級注音語音版">🐣 低年級注音版</a>
+          <button type="button" class="btn-outline" style="padding:0.3rem 0.65rem; font-size:0.78rem;" onclick="openQrCodeModal()" title="顯示並下載上林閱讀生態系 QR Code 海報">📱 專屬 QR Code</button>
+          <span id="syncStatusPill" class="sync-pill online">● 全端連線中</span>
         </div>
       </div>
 
-      <nav class="nav-tabs" aria-label="主功能選單">
-        <button class="nav-tab-btn active" data-tab="dashboard">🛡️ 冒險者大廳</button>
-        <button class="nav-tab-btn" data-tab="quest">✍️ 撰寫書評任務</button>
-        <button class="nav-tab-btn" data-tab="classes">⚔️ 角色選擇與晉級圖鑑</button>
-        <button class="nav-tab-btn" data-tab="wall">💬 全校書評星牆</button>
-        <button class="nav-tab-btn" data-tab="leaderboard">🏆 英雄風雲榜</button>
-        <button id="navTabTeacherBtn" class="nav-tab-btn teacher-only-el" data-tab="teacher" style="display:none;">🎨 角色圖案工坊 & 教師管理</button>
-      </nav>
-
-      <div class="user-switcher">
-        <a href="./index4.html" class="btn-outline" style="padding:0.3rem 0.6rem; font-size:0.76rem; text-decoration:none; background:#fef9c3; border-color:#facc15; color:#854d0e;" title="切換至低年級注音語音版">🐣 低年級注音版</a>
-        <button type="button" class="btn-outline" style="padding:0.3rem 0.65rem; font-size:0.78rem;" onclick="openQrCodeModal()" title="顯示並下載上林閱讀生態系 QR Code 海報">📱 專屬 QR Code</button>
-        <span id="syncStatusPill" class="sync-pill online">● 全端連線中</span>
-        <select id="studentSwitcher" class="account-select" title="快速切換展示身分與帳號"></select>
-        <button id="btnOpenLogin" class="btn-login-modal">🔑 身分登錄</button>
+      <!-- 第二列：主功能選單獨立一排，清晰不擠壓 -->
+      <div class="navbar-row navbar-row-bottom">
+        <nav class="nav-tabs" aria-label="主功能選單">
+          <button class="nav-tab-btn active" data-tab="dashboard">🛡️ 冒險者大廳</button>
+          <button class="nav-tab-btn" data-tab="quest">✍️ 撰寫書評任務</button>
+          <button class="nav-tab-btn" data-tab="classes">⚔️ 角色選擇與晉級圖鑑</button>
+          <button class="nav-tab-btn" data-tab="wall">💬 全校書評星牆</button>
+          <button class="nav-tab-btn" data-tab="leaderboard">🏆 英雄風雲榜</button>
+          <button id="navTabTeacherBtn" class="nav-tab-btn teacher-only-el" data-tab="teacher" style="display:none;">🎨 角色圖案工坊 & 教師管理</button>
+        </nav>
       </div>
     </div>
   </header>
@@ -62,7 +68,7 @@
         <div class="hero-info">
           <div class="hero-badges-top">
             <span id="heroClassBadge" class="pill-tag gold">🐾 甲寶寶・穿山甲</span>
-            <span id="heroGradeBadge" class="pill-tag">四年忠班</span>
+            <span id="heroGradeBadge" class="pill-tag">示範版 四年忠班</span>
             <span id="heroCodeBadge" class="pill-tag">座號：01號</span>
           </div>
 
@@ -699,6 +705,70 @@
           </div>
         </div>
 
+        <!-- 📋 全校學生名冊管理（新增學生 / 更改年級、班級、座號 / 新學年升級） -->
+        <div id="teacherRosterPanel" style="background:#ffffff; border:2.5px solid #bef264; padding:1.1rem 1.25rem; border-radius:18px; margin-bottom:1.1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.8rem;">
+            <div>
+              <h4 style="font-size:1.05rem; font-weight:900; color:#365314;">📋 全校學生名冊管理（新增學生 / 更改年級與座號）</h4>
+              <p style="font-size:0.8rem; color:#4d7c0f; font-weight:600;">已內建一～六年甲班全校 30 位學生名單；可隨時新增轉學生、修改年級/班級與座號，或執行新學年一鍵升級並自動同步雲端。</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <span id="rosterTotalCountBadge" class="pill-tag gold">共 30 位正式學生</span>
+              <button type="button" class="btn-gold" style="padding:0.45rem 0.85rem; font-size:0.8rem;" onclick="promoteAllStudentsGrade()">🎓 新學年一鍵升級</button>
+            </div>
+          </div>
+
+          <!-- 新增學生小表單 -->
+          <div style="background:#f7fee7; border:1.5px dashed #84cc16; border-radius:14px; padding:0.75rem 0.9rem; margin-bottom:0.85rem;">
+            <div style="font-size:0.84rem; font-weight:900; color:#365314; margin-bottom:0.45rem;">➕ 快速新增學生：</div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+              <select id="newStuGradeSelect" style="width:auto; padding:0.42rem 0.6rem; font-size:0.84rem;">
+                <option value="一年">一年級</option>
+                <option value="二年">二年級</option>
+                <option value="三年">三年級</option>
+                <option value="四年">四年級</option>
+                <option value="五年">五年級</option>
+                <option value="六年">六年級</option>
+                <option value="自訂">自訂班級</option>
+              </select>
+              <input type="text" id="newStuClassRoomInput" value="甲班" placeholder="班別(如:甲班)" style="width:92px; padding:0.42rem 0.6rem; font-size:0.84rem;" />
+              <input type="text" id="newStuSeatInput" placeholder="座號(如:09)" style="width:92px; padding:0.42rem 0.6rem; font-size:0.84rem;" />
+              <input type="text" id="newStuNameInput" placeholder="學生姓名" style="width:130px; padding:0.42rem 0.6rem; font-size:0.84rem;" />
+              <select id="newStuCharSelect" style="width:auto; padding:0.42rem 0.6rem; font-size:0.84rem;">
+                <option value="pangolin">🐾 甲寶寶</option>
+                <option value="fish">🐟 泡泡魚</option>
+                <option value="muntjac">🦌 芽芽羌</option>
+                <option value="magpie">🐦 藍羽仔</option>
+                <option value="eagle">🦅 鷲鷲寶</option>
+              </select>
+              <button type="button" class="btn-primary" style="padding:0.45rem 0.9rem; font-size:0.84rem;" onclick="addStudentFromTeacherPanel()">➕ 新增至名冊</button>
+            </div>
+          </div>
+
+          <!-- 篩選列 -->
+          <div style="display:flex; gap:0.55rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+            <select id="rosterClassFilter" onchange="renderTeacherRosterManager()" style="width:auto; min-width:165px; padding:0.4rem 0.65rem; font-size:0.84rem;"></select>
+            <input type="text" id="rosterSearchInput" oninput="renderTeacherRosterManager()" placeholder="🔍 搜尋學生姓名、班級或座號..." style="flex:1; min-width:200px; padding:0.4rem 0.7rem; font-size:0.84rem;" />
+          </div>
+
+          <!-- 名冊編輯表 -->
+          <div style="overflow-x:auto; max-height:360px; overflow-y:auto; border:1.5px solid #e2e8f0; border-radius:12px;">
+            <table class="leaderboard-table roster-manage-table">
+              <thead>
+                <tr>
+                  <th>年級 / 班級（可更改）</th>
+                  <th>座號（可更改）</th>
+                  <th>學生姓名</th>
+                  <th>角色夥伴</th>
+                  <th>等級 / XP</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="teacherRosterTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div style="background:#f7fee7; border:2px solid #bef264; padding:1rem 1.15rem; border-radius:18px; margin-bottom:1.1rem;">
           <div style="display:flex; gap:1rem; align-items:flex-end; flex-wrap:wrap; margin-bottom:0.85rem;">
             <div style="flex:1; min-width:260px;">
@@ -771,21 +841,26 @@
 
       <!-- 學生端登錄表單 -->
       <form id="studentLoginForm" style="margin-top:1rem;">
-        <p style="font-size:0.85rem; color:#4d7c0f; margin-bottom:0.85rem; font-weight:600;">
-          請填寫<strong>班級、座號、姓名</strong>即可登入或建立個人角色檔案（亦可點擊下方既有學生快速帶入）：
+        <p style="font-size:0.85rem; color:#4d7c0f; margin-bottom:0.55rem; font-weight:600;">
+          請先點選<strong>班級與姓名</strong>快速帶入；若要<strong>新增學生</strong>或<strong>更改年級、座號</strong>，直接編輯下方欄位即可：
         </p>
-        <div class="quick-fill-chips" style="margin-bottom:0.9rem;">
-          <span class="quick-chip" onclick="quickFillStudentLogin('四年忠班','01','林小星','pangolin')">⚡ 四年忠班 01號 林小星</span>
-          <span class="quick-chip" onclick="quickFillStudentLogin('四年忠班','02','陳溪游','fish')">⚡ 四年忠班 02號 陳溪游</span>
-          <span class="quick-chip" onclick="quickFillStudentLogin('五年孝班','05','張山嵐','muntjac')">⚡ 五年孝班 05號 張山嵐</span>
-          <span class="quick-chip" onclick="quickFillStudentLogin('六年仁班','08','王藍翎','magpie')">⚡ 六年仁班 08號 王藍翎</span>
-          <span class="quick-chip" onclick="quickFillStudentLogin('三年愛班','12','李天翔','eagle')">⚡ 三年愛班 12號 李天翔</span>
-        </div>
+        <div id="loginClassTabs" class="roster-class-tabs"></div>
+        <div id="loginRosterChips" class="quick-fill-chips" style="margin-bottom:0.75rem; max-height:132px; overflow-y:auto; padding:0.45rem; background:#f7fee7; border:1.5px solid #d9f99d; border-radius:12px;"></div>
+        <div id="loginEditModeHint" style="font-size:0.78rem; font-weight:800; color:#15803d; margin-bottom:0.7rem;"></div>
+
+        <datalist id="gradeClassDatalist">
+          <option value="一年甲班"></option>
+          <option value="二年甲班"></option>
+          <option value="三年甲班"></option>
+          <option value="四年甲班"></option>
+          <option value="五年甲班"></option>
+          <option value="六年甲班"></option>
+        </datalist>
 
         <div class="form-row-3">
           <div class="form-group">
-            <label for="stuGradeInput">🏫 班級 *</label>
-            <input type="text" id="stuGradeInput" required value="四年忠班" placeholder="如：四年忠班" />
+            <label for="stuGradeInput">🏫 年級與班級 *</label>
+            <input type="text" id="stuGradeInput" list="gradeClassDatalist" required value="一年甲班" placeholder="如：四年甲班" />
           </div>
           <div class="form-group">
             <label for="stuSeatInput">🔢 座號 *</label>
@@ -793,7 +868,7 @@
           </div>
           <div class="form-group">
             <label for="stuNameInput">🧒 學生姓名 *</label>
-            <input type="text" id="stuNameInput" required value="林小星" placeholder="請輸入姓名" />
+            <input type="text" id="stuNameInput" required value="" placeholder="請點上方姓名或輸入新姓名" />
           </div>
         </div>
 

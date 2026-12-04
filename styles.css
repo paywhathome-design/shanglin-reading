@@ -1541,6 +1541,50 @@ textarea:focus {
   flex-wrap: nowrap;
 }
 
+/* 兩列式精簡版頭（index3 / index4 共用）：避免單排過長超出畫面，將學生登錄/我是誰置於第一列顯眼處 */
+.top-navbar.compact-header .navbar-inner.navbar-two-rows {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.42rem;
+  flex-wrap: nowrap;
+}
+
+.top-navbar.compact-header .navbar-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 0.55rem;
+}
+
+.top-navbar.compact-header .navbar-row-top {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.top-navbar.compact-header .navbar-row-bottom {
+  justify-content: flex-start;
+  padding-top: 0.36rem;
+  border-top: 1.5px dashed rgba(132, 204, 22, 0.45);
+}
+
+.top-navbar.compact-header .navbar-row-bottom .nav-tabs {
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 0.4rem;
+}
+
+.top-navbar.compact-header .navbar-row-top .user-switcher {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.42rem;
+  flex-shrink: 1;
+}
+
+.top-navbar.compact-header .navbar-row-top .btn-outline,
+.top-navbar.compact-header .navbar-row-top .sync-pill {
+  white-space: nowrap;
+}
+
 @media (max-width: 1180px) {
   .top-navbar.compact-header .navbar-inner {
     flex-wrap: wrap;
@@ -1602,7 +1646,8 @@ textarea:focus {
 .top-navbar.compact-header .account-select {
   padding: 0.3rem 0.55rem;
   font-size: 0.8rem;
-  max-width: 215px;
+  width: auto;
+  max-width: 195px;
 }
 
 .top-navbar.compact-header .btn-login-modal {
@@ -1999,6 +2044,61 @@ ruby {
   align-items: center;
   gap: 0.6rem;
   flex-wrap: wrap;
+}
+
+/* 學生名冊快速選擇分頁與教師端名冊管理表 */
+.roster-class-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-bottom: 0.55rem;
+}
+
+.roster-class-tab {
+  background: #ffffff;
+  color: #3f6212;
+  border: 1.5px solid #bef264;
+  border-radius: 999px;
+  padding: 0.28rem 0.68rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.roster-class-tab:hover {
+  background: #ecfccb;
+  border-color: #84cc16;
+}
+
+.roster-class-tab.active {
+  background: linear-gradient(135deg, #84cc16 0%, #65a30d 100%);
+  color: #ffffff;
+  border-color: #4d7c0f;
+}
+
+.roster-class-tab.add-new-tab {
+  background: #fef9c3;
+  color: #854d0e;
+  border-color: #facc15;
+}
+
+.roster-class-tab.add-new-tab:hover {
+  background: #fef08a;
+}
+
+.quick-chip.active-roster-chip {
+  background: linear-gradient(135deg, #84cc16 0%, #65a30d 100%);
+  color: #ffffff;
+  border-color: #4d7c0f;
+  box-shadow: 0 3px 8px rgba(101, 163, 13, 0.25);
+}
+
+.roster-manage-table th,
+.roster-manage-table td {
+  padding: 0.48rem 0.6rem;
+  vertical-align: middle;
 }
 
 
