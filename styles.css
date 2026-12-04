@@ -35,6 +35,12 @@
   padding: 0;
 }
 
+html,
+body {
+  overflow-x: clip;
+  width: 100%;
+}
+
 body {
   font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
   background: radial-gradient(circle at 12% 12%, #fef9c3 0%, #f7fee7 48%, #ecfccb 100%);
@@ -514,17 +520,23 @@ body {
   margin-top: 0.18rem;
 }
 
-/* 雙欄卡片佈局 */
+/* 雙欄卡片佈局（minmax(0, ...) 確保全載具外框寬度與上方學生基本資料卡完全一致，絕不撐寬溢出） */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 1.5rem;
   margin-bottom: 1.5rem;
+  width: 100%;
+}
+
+.dashboard-grid > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (max-width: 980px) {
   .dashboard-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -534,6 +546,9 @@ body {
   padding: 1.45rem;
   box-shadow: var(--shadow-md);
   border: 2.5px solid var(--border-color);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .panel-header {
@@ -547,13 +562,20 @@ body {
   flex-wrap: wrap;
 }
 
+.panel-header > div {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
 .panel-header h3 {
   font-size: 1.18rem;
   font-weight: 900;
   color: #365314;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  line-height: 1.45;
 }
 
 .panel-subtitle {
@@ -853,16 +875,24 @@ body {
   color: var(--text-muted);
 }
 
-/* 撰寫書評表單 */
+/* 撰寫書評表單（嚴格鎖定與上方學生基本資料區同寬，跨平板/手機/電腦統一畫面呈現） */
 .quest-form-grid {
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 100%;
+  align-items: start;
 }
 
-@media (max-width: 980px) {
+.quest-form-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 1120px) {
   .quest-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1108,7 +1138,7 @@ textarea:focus {
 
 .reviews-wall-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 1.25rem;
 }
 
@@ -1879,6 +1909,9 @@ ruby {
   border-radius: 20px;
   padding: 1.05rem 1.15rem;
   margin-bottom: 1rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .junior-step-header {
@@ -1889,9 +1922,63 @@ ruby {
 }
 
 .junior-step-header h4 {
-  font-size: 1.08rem;
+  font-size: 1.05rem;
   font-weight: 900;
   color: #365314;
+  min-width: 0;
+  line-height: 1.45;
+}
+
+.junior-book-input-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.junior-book-input-row input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.junior-mode .btn-primary,
+.junior-mode .voice-rec-btn {
+  white-space: normal;
+  flex-wrap: wrap;
+  text-align: center;
+  max-width: 100%;
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.junior-mode .live-preview-card {
+  width: 100%;
+  max-width: 100%;
+}
+
+.junior-mode .voice-recorder-box {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.junior-mode audio {
+  max-width: 100%;
+  min-width: 0 !important;
+}
+
+@media (max-width: 680px) {
+  .main-container {
+    padding: 0 0.75rem;
+  }
+  .panel-card,
+  .hero-banner.compact-hero {
+    padding: 1rem;
+  }
+  .junior-step-card {
+    padding: 0.85rem;
+  }
 }
 
 .junior-num-circle {
@@ -1932,15 +2019,15 @@ ruby {
 .junior-thickness-btns,
 .junior-rating-btns {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.65rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
   width: 100%;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .junior-thickness-btns,
   .junior-rating-btns {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1951,11 +2038,19 @@ ruby {
   border: 2px solid #d9f99d;
   border-radius: 14px;
   padding: 0.55rem 0.5rem;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
   transition: all 0.2s ease;
-  white-space: nowrap;
+  white-space: normal;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  min-width: 0;
+  width: 100%;
+  line-height: 1.4;
 }
 
 .thick-btn:hover,
