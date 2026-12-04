@@ -1793,8 +1793,25 @@ ruby {
 .thick-btn.active .zy-light,
 .rate-face-btn.active .zy-b,
 .rate-face-btn.active .zy-t,
-.rate-face-btn.active .zy-light {
+.rate-face-btn.active .zy-light,
+.mood-chip.selected .zy-b,
+.mood-chip.selected .zy-t,
+.mood-chip.selected .zy-light {
   color: #fef08a;
+}
+
+.junior-mood-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.96rem;
+  white-space: nowrap;
+}
+
+.junior-mood-chip .mood-emoji {
+  font-size: 1.15em;
+  line-height: 1;
 }
 
 .junior-mode-pill {

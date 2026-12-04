@@ -7,6 +7,18 @@ const MOOD_TAG_OPTIONS = [
   "溫暖治癒", "燒腦推理", "幽默風趣", "知識滿滿", "腦洞大開"
 ];
 
+const JUNIOR_MOOD_TAG_MAP = {
+  "感動落淚": { label: "感動", emoji: "🥺", ruby: "<ruby>感<rt>ㄍㄢˇ</rt>動<rt>ㄉㄨㄥˋ</rt></ruby>" },
+  "熱血沸騰": { label: "興奮", emoji: "🔥", ruby: "<ruby>興<rt>ㄒㄧㄥ</rt>奮<rt>ㄈㄣˋ</rt></ruby>" },
+  "大開眼界": { label: "驚奇", emoji: "🤩", ruby: "<ruby>驚<rt>ㄐㄧㄥ</rt>奇<rt>ㄑㄧˊ</rt></ruby>" },
+  "發人深省": { label: "深刻", emoji: "💡", ruby: "<ruby>深<rt>ㄕㄣ</rt>刻<rt>ㄎㄜˋ</rt></ruby>" },
+  "溫暖治癒": { label: "溫暖", emoji: "🥰", ruby: "<ruby>溫<rt>ㄨㄣ</rt>暖<rt>ㄋㄨㄢˇ</rt></ruby>" },
+  "燒腦推理": { label: "懸疑", emoji: "🔍", ruby: "<ruby>懸<rt>ㄒㄩㄢˊ</rt>疑<rt>ㄧˊ</rt></ruby>" },
+  "幽默風趣": { label: "幽默", emoji: "😂", ruby: "<ruby>幽<rt>ㄧㄡ</rt>默<rt>ㄇㄛˋ</rt></ruby>" },
+  "知識滿滿": { label: "充實", emoji: "🧠", ruby: "<ruby>充<rt>ㄔㄨㄥ</rt>實<rt>ㄕˊ</rt></ruby>" },
+  "腦洞大開": { label: "奇幻", emoji: "🦄", ruby: "<ruby>奇<rt>ㄑㄧˊ</rt>幻<rt>ㄏㄨㄢˋ</rt></ruby>" }
+};
+
 const BADGE_CATALOG = [
   { id: "first_book", icon: "🌱", name: "初踏書境", desc: "完成第 1 篇閱讀書評任務" },
   { id: "bookworm_5", icon: "📚", name: "博覽群書", desc: "累積完成 5 本以上閱讀書評" },
@@ -930,11 +942,19 @@ function renderQuestFormOptions() {
   ).join("");
   if (currentVal) catSel.value = currentVal;
 
+  const isJunior = document.body.classList.contains("junior-mode");
   const moodContainer = document.getElementById("moodTagsContainer");
   moodContainer.innerHTML = MOOD_TAG_OPTIONS.map(tag => {
     const isSel = selectedMoodTags.has(tag);
+    if (isJunior && JUNIOR_MOOD_TAG_MAP[tag]) {
+      const jm = JUNIOR_MOOD_TAG_MAP[tag];
+      return `<span class="mood-chip junior-mood-chip ${isSel ? "selected" : ""}" onclick="toggleMoodTag('${tag}')"><span class="mood-emoji">${jm.emoji}</span>${jm.ruby}</span>`;
+    }
     return `<span class="mood-chip ${isSel ? "selected" : ""}" onclick="toggleMoodTag('${tag}')">#${tag}</span>`;
   }).join("");
+  if (isJunior) {
+    convertAllRubyToRightSideZhuyin();
+  }
 }
 
 window.toggleMoodTag = function(tag) {
@@ -1107,7 +1127,14 @@ function renderReviewsWall() {
     const cat = appState.categories.find(c => c.id === r.category) || appState.categories[0];
     const cls = appState.classes.find(c => c.id === r.classId) || appState.classes[0];
     const stars = "⭐".repeat(Number(r.rating) || 5);
-    const moodHtml = (r.moodTags || []).map(t => `<span style="font-size:0.74rem; background:#f7fee7; border:1px solid #d9f99d; padding:0.15rem 0.55rem; border-radius:999px; font-weight:700; color:#3f6212;">#${escapeHtml(t)}</span>`).join(" ");
+    const isJuniorWall = document.body.classList.contains("junior-mode");
+    const moodHtml = (r.moodTags || []).map(t => {
+      const jm = JUNIOR_MOOD_TAG_MAP[t];
+      const displayTag = (isJuniorWall && jm)
+        ? `${jm.emoji} ${jm.label}`
+        : (/^[^\u4e00-\u9fffA-Za-z0-9#]/.test(String(t)) ? escapeHtml(t) : `#${escapeHtml(t)}`);
+      return `<span style="font-size:0.74rem; background:#f7fee7; border:1px solid #d9f99d; padding:0.15rem 0.55rem; border-radius:999px; font-weight:700; color:#3f6212;">${displayTag}</span>`;
+    }).join(" ");
     const seatTag = r.seatNo && r.seatNo !== "-" ? ` ${r.seatNo}號` : "";
 
     return `
@@ -2028,7 +2055,9 @@ document.addEventListener("DOMContentLoaded", () => {
       pages: Number(document.getElementById("bookPagesInput").value) || (isJunior ? 32 : 120),
       difficulty: Number(document.getElementById("bookDifficultySelect").value) || 3,
       rating: Number(document.getElementById("bookRatingSelect").value) || 5,
-      moodTags: Array.from(selectedMoodTags),
+      moodTags: isJunior
+        ? Array.from(selectedMoodTags).map(t => JUNIOR_MOOD_TAG_MAP[t] ? `${JUNIOR_MOOD_TAG_MAP[t].emoji} ${JUNIOR_MOOD_TAG_MAP[t].label}` : t)
+        : Array.from(selectedMoodTags),
       promptSummary: s1,
       promptTakeaway: s2,
       promptQuote: s3,
