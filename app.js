@@ -301,6 +301,8 @@ const CLOUD_GAS_URL_KEY = "shanglin_reading_cloud_gas_url_v3";
 const DEFAULT_CLOUD_GAS_URL = "https://script.google.com/macros/s/AKfycbxWk2aAO4Vd7Jlb6iSZUqe_0_68OmC4L6Xe6GswB0nNZQT3aUn-AR15L7sGR7f10hXjcw/exec";
 
 let isCloudGasOnline = false;
+let lastCloudGasError = "";
+let lastCloudSyncTime = "";
 
 function getCloudGasUrl() {
   try {
@@ -316,16 +318,35 @@ function getCloudGasUrl() {
   return (DEFAULT_CLOUD_GAS_URL || "").trim();
 }
 
+// 使用「CORS Simple Request」（不帶自訂標頭與 no-store 標頭，改以時間戳防快取），徹底解決跨網域與校園代理伺服器阻擋問題
+async function fetchCloudGasGet(url) {
+  const sep = url.includes("?") ? "&" : "?";
+  const bustUrl = `${url}${sep}_t=${Date.now()}`;
+  const res = await fetch(bustUrl, { method: "GET", redirect: "follow" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const txt = await res.text();
+  if (!txt || txt.trim().startsWith("<")) {
+    throw new Error("雲端回傳非 JSON（請確認 Apps Script 部署權限為「所有人 Anyone」）");
+  }
+  return JSON.parse(txt);
+}
+
 async function callCloudGasPost(payloadObj) {
   const gasUrl = getCloudGasUrl();
   if (!gasUrl) throw new Error("No Cloud GAS URL configured");
   const res = await fetch(gasUrl, {
     method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    redirect: "follow",
     body: JSON.stringify(payloadObj)
   });
-  if (!res.ok) throw new Error("Cloud GAS request failed");
-  return await res.json();
+  if (!res.ok) throw new Error(`Cloud GAS HTTP ${res.status}`);
+  const txt = await res.text();
+  if (!txt || txt.trim().startsWith("<")) {
+    throw new Error("雲端寫入回傳非 JSON（請確認 Apps Script 部署權限為「所有人 Anyone」）");
+  }
+  const parsed = JSON.parse(txt);
+  lastCloudSyncTime = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+  return parsed;
 }
 
 function getCustomImageMap() {
@@ -595,34 +616,42 @@ appState = ensureValidAppState(null);
 
 async function loadAppState() {
   const syncPill = document.getElementById("syncStatusPill");
-  const gasUrl = getCloudGasUrl();
+  let gasUrl = getCloudGasUrl();
+  lastCloudGasError = "";
 
   // 1. 優先檢查是否有設定「方案 2：Google 試算表雲端資料庫 (Google Apps Script)」
   if (gasUrl) {
     try {
-      const res = await fetch(gasUrl, { cache: "no-store" });
-      if (!res.ok) throw new Error("Cloud GAS offline");
-      let remoteData = await res.json();
+      let remoteData = null;
+      try {
+        remoteData = await fetchCloudGasGet(gasUrl);
+      } catch (firstErr) {
+        // 若使用者瀏覽器快取到舊的/失效網址，自動退回測試學校預設網址
+        if (DEFAULT_CLOUD_GAS_URL && gasUrl !== DEFAULT_CLOUD_GAS_URL) {
+          remoteData = await fetchCloudGasGet(DEFAULT_CLOUD_GAS_URL);
+          gasUrl = DEFAULT_CLOUD_GAS_URL;
+          localStorage.setItem(CLOUD_GAS_URL_KEY, DEFAULT_CLOUD_GAS_URL);
+        } else {
+          throw firstErr;
+        }
+      }
       if (!remoteData || !Array.isArray(remoteData.students) || remoteData.students.length === 0) {
         // 首次連線：自動把預設種子資料初始化寫入 Google 試算表
         const initRes = await callCloudGasPost({ action: "init_or_sync", state: appState });
         if (initRes && initRes.state) remoteData = initRes.state;
       }
       updateCloudKnownStudents(remoteData);
-      const hadLegacyDemo = remoteData && sanitizeDemoAccountsInState(remoteData);
       appState = ensureValidAppState(remoteData);
-      if (hadLegacyDemo) {
-        // 若雲端試算表仍留有舊版資料，嘗試同步寫回（新版 GAS 支援 forceSync）
-        callCloudGasPost({ action: "init_or_sync", forceSync: true, state: appState }).catch(() => {});
-      }
       isCloudGasOnline = true;
       isBackendOnline = false;
+      lastCloudSyncTime = new Date().toLocaleTimeString("zh-TW", { hour12: false });
       if (syncPill) {
         syncPill.className = "sync-pill online";
         syncPill.textContent = "☁️ 雲端試算表連線中";
       }
     } catch (cloudErr) {
       console.warn("Cloud GAS connection failed, falling back:", cloudErr);
+      lastCloudGasError = cloudErr && cloudErr.message ? cloudErr.message : String(cloudErr);
       isCloudGasOnline = false;
     }
   }
@@ -677,23 +706,53 @@ async function loadAppState() {
 function updateCloudGasUiStatus() {
   const inputEl = document.getElementById("cloudGasUrlInput");
   const badgeEl = document.getElementById("cloudGasStatusBadge");
+  const diagEl = document.getElementById("cloudGasDiagText");
   const gasUrl = getCloudGasUrl();
-  if (inputEl && !inputEl.value && gasUrl) {
+  if (inputEl && gasUrl) {
     inputEl.value = gasUrl;
   }
+  const cloudRevCount = (appState && Array.isArray(appState.reviews)) ? appState.reviews.length : 0;
+  const cloudStuCount = cloudKnownStudentIds.size;
   if (badgeEl) {
     if (isCloudGasOnline) {
-      badgeEl.textContent = "✅ 已連線 Google 試算表雲端資料庫";
+      badgeEl.textContent = `✅ 已連線雲端試算表（雲端 ${cloudStuCount} 帳號 / ${cloudRevCount} 篇書評）`;
       badgeEl.style.background = "#dcfce7";
       badgeEl.style.color = "#15803d";
       badgeEl.style.borderColor = "#86efac";
     } else if (gasUrl) {
-      badgeEl.textContent = "⚠️ 雲端網址已設定（等待連線或授權檢查）";
+      badgeEl.textContent = "⚠️ 雲端連線異常（請點「重新連線測試」）";
+      badgeEl.style.background = "#fef3c7";
+      badgeEl.style.color = "#b45309";
+      badgeEl.style.borderColor = "#fcd34d";
     } else {
       badgeEl.textContent = "尚未設定雲端網址";
     }
   }
+  if (diagEl) {
+    if (isCloudGasOnline) {
+      diagEl.textContent = `📡 最後同步時間：${lastCloudSyncTime || "剛剛"} ｜ 目前所有管理者與學生皆可正常讀寫 Google 試算表。`;
+      diagEl.style.color = "#15803d";
+    } else if (lastCloudGasError) {
+      diagEl.textContent = `⚠️ 連線診斷訊息：${lastCloudGasError}（若為學校網路環境或開本機檔案，請改開線上 GitHub Pages 網址並按「還原學校預設網址」再測試）`;
+      diagEl.style.color = "#b91c1c";
+    } else {
+      diagEl.textContent = "提示：若先前有改過網址，可點「🔁 還原預設網址」恢復連線。";
+      diagEl.style.color = "#4d7c0f";
+    }
+  }
 }
+
+window.resetToDefaultCloudGas = async function() {
+  localStorage.setItem(CLOUD_GAS_URL_KEY, DEFAULT_CLOUD_GAS_URL);
+  const inputEl = document.getElementById("cloudGasUrlInput");
+  if (inputEl) inputEl.value = DEFAULT_CLOUD_GAS_URL;
+  await loadAppState();
+  if (isCloudGasOnline) {
+    alert(`🎉 已還原學校預設雲端試算表並連線成功！（目前載入 ${appState.reviews.length} 篇書評紀錄）`);
+  } else {
+    alert(`⚠️ 連線失敗：${lastCloudGasError || "無法存取 script.google.com"}`);
+  }
+};
 
 window.saveAndConnectCloudGas = async function() {
   const inputEl = document.getElementById("cloudGasUrlInput");
@@ -702,7 +761,7 @@ window.saveAndConnectCloudGas = async function() {
     localStorage.removeItem(CLOUD_GAS_URL_KEY);
     isCloudGasOnline = false;
     await loadAppState();
-    alert("已清除雲端試算表網址，切換回本地模式。");
+    alert("已清除自訂網址，改用預設設定。");
     return;
   }
   if (!urlVal.startsWith("https://script.google.com/")) {
@@ -712,9 +771,9 @@ window.saveAndConnectCloudGas = async function() {
   localStorage.setItem(CLOUD_GAS_URL_KEY, urlVal);
   await loadAppState();
   if (isCloudGasOnline) {
-    alert("🎉 成功連線至 Google 試算表雲端資料庫！全校親師生跨裝置閱讀紀錄已開始同步！");
+    alert(`🎉 成功連線至 Google 試算表雲端資料庫！（共同步 ${appState.reviews.length} 篇書評）`);
   } else {
-    alert("⚠️ 無法連線至該網址，請確認在 Google Apps Script 部署時，「誰可以存取」已選取為「所有人 (Anyone)」！");
+    alert(`⚠️ 無法連線至該網址（錯誤：${lastCloudGasError || "網路或權限錯誤"}）。請確認部署時「誰可以存取」為「所有人 (Anyone)」。`);
   }
 };
 
@@ -725,8 +784,9 @@ window.pushCurrentStateToCloudGas = async function() {
     return;
   }
   try {
-    const res = await callCloudGasPost({ action: "init_or_sync", state: appState });
+    const res = await callCloudGasPost({ action: "init_or_sync", forceSync: true, state: appState });
     if (res && res.ok) {
+      updateCloudKnownStudents(res.state);
       appState = ensureValidAppState(res.state);
       isCloudGasOnline = true;
       updateCloudGasUiStatus();
@@ -868,6 +928,7 @@ function renderAll() {
     renderLeaderboard,
     renderTeacherWorkshop,
     renderTeacherRosterManager,
+    renderTeacherRecoveryPanel,
     convertAllRubyToRightSideZhuyin
   ];
   tasks.forEach(fn => {
@@ -2207,6 +2268,225 @@ window.promoteAllStudentsGrade = async function() {
 };
 
 // ============================================================================
+// 教師／管理者端：12/10 書評歸屬復原、經驗值重算與重複送出清理專區
+// ============================================================================
+function recalculateAllStudentsFromReviews(state) {
+  const reviews = state.reviews || [];
+  const demoBaseXp = { "S101": 530, "S103": 1750, "S104": 1860, "S105": 540 };
+  (state.students || []).forEach(s => {
+    if (s.role === "teacher") return;
+    const myRevs = reviews.filter(r => r.studentId === s.id);
+    const sumXp = myRevs.reduce((acc, r) => acc + (Number(r.xpEarned) || 200), 0);
+    s.xp = (demoBaseXp[s.id] !== undefined) ? (demoBaseXp[s.id] + sumXp) : sumXp;
+    recomputeStudentBadges(s, reviews);
+  });
+}
+
+window.renderTeacherRecoveryPanel = function() {
+  const tbody = document.getElementById("teacherRecoveryTbody");
+  const filterSel = document.getElementById("recoveryFilterSelect");
+  const summaryBadge = document.getElementById("recoverySummaryBadge");
+  if (!tbody) return;
+
+  const allReviews = appState.reviews || [];
+  const dec10Reviews = allReviews.filter(r => String(r.createdAt || "").startsWith("2026-12-10"));
+  if (summaryBadge) {
+    summaryBadge.textContent = `12/10 紀錄 ${dec10Reviews.length} 筆 ｜ 全校共 ${allReviews.length} 篇`;
+  }
+
+  const filterMode = filterSel ? filterSel.value : "2026-12-10";
+  const list = allReviews.filter(r => {
+    if (filterMode === "2026-12-10") return String(r.createdAt || "").startsWith("2026-12-10");
+    if (filterMode === "demo_owner") return r.studentId === "S101" || String(r.gradeClass || "").startsWith("示範版");
+    return true;
+  });
+
+  const realStudents = (appState.students || [])
+    .filter(s => s.role !== "teacher" && !String(s.gradeClass || "").startsWith("示範版"))
+    .slice()
+    .sort(compareStudentsByClassAndSeat);
+
+  const studentOptsHtml = realStudents.map(s => {
+    const seatStr = s.seatNo && s.seatNo !== "-" ? `${s.seatNo}號 ` : "";
+    return `<option value="${escapeHtml(s.id)}">${escapeHtml(s.gradeClass)} ${escapeHtml(seatStr)}${escapeHtml(s.name)}</option>`;
+  }).join("");
+
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:1rem;">此篩選條件下沒有書評紀錄。</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(r => {
+    const rid = escapeHtml(r.id);
+    const timeStr = String(r.createdAt || "").replace("T", " ").slice(5, 16);
+    const shortSum = String(r.promptSummary || r.reviewText || "").slice(0, 42);
+    const isMisassigned = r.studentId === "S101" && String(r.createdAt || "").startsWith("2026-12-10");
+    return `
+      <tr style="${isMisassigned ? "background:#fefce8;" : ""}">
+        <td style="font-size:0.78rem; white-space:nowrap; color:#4d7c0f;">${escapeHtml(timeStr)}</td>
+        <td>
+          <div style="font-weight:900; color:#365314;">《${escapeHtml(r.bookTitle)}》</div>
+          <div style="font-size:0.75rem; color:#64748b;">${escapeHtml(r.author || "未註明")} ｜ ${r.pages}頁 ｜ +${r.xpEarned || 0} XP</div>
+          <div style="font-size:0.74rem; color:#475569; margin-top:2px;">${escapeHtml(shortSum)}${shortSum.length >= 42 ? "…" : ""}</div>
+        </td>
+        <td style="font-size:0.8rem; white-space:nowrap;">
+          <strong style="color:${isMisassigned ? "#b45309" : "#15803d"};">${escapeHtml(r.studentName)}</strong>
+          <div style="font-size:0.72rem; color:#64748b;">${escapeHtml(r.gradeClass)} ${escapeHtml(r.seatNo || "")}號</div>
+        </td>
+        <td>
+          <select id="reassign_sel_${rid}" style="padding:0.32rem 0.5rem; font-size:0.8rem; min-width:165px;">
+            <option value="">-- 選擇正確學生 --</option>
+            ${studentOptsHtml}
+          </select>
+        </td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn-primary" style="padding:0.32rem 0.65rem; font-size:0.78rem;" onclick="reassignReviewToStudent('${rid}')">✅ 復原歸屬</button>
+          <button type="button" class="btn-outline" style="padding:0.32rem 0.55rem; font-size:0.78rem; color:#b91c1c; border-color:#fecaca;" onclick="deleteReviewByTeacher('${rid}')" title="刪除此筆重複或測試書評">🗑️</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+};
+
+window.reassignReviewToStudent = async function(reviewId) {
+  const sel = document.getElementById(`reassign_sel_${reviewId}`);
+  const targetId = sel ? sel.value : "";
+  if (!targetId) {
+    alert("請先在下拉選單選擇要歸屬的正確學生！");
+    return;
+  }
+  const rev = (appState.reviews || []).find(r => r.id === reviewId);
+  let targetStu = (appState.students || []).find(s => s.id === targetId);
+  if (!rev || !targetStu) return;
+
+  if (isCloudGasOnline) {
+    try {
+      // 先嘗試呼叫新版 GAS 的 reassign_review
+      const res = await callCloudGasPost({
+        action: "reassign_review",
+        reviewId,
+        targetStudentId: targetStu.id,
+        targetStudent: targetStu
+      });
+      if (res && res.ok && res.reassigned && res.state) {
+        updateCloudKnownStudents(res.state);
+        appState = ensureValidAppState(res.state);
+        applyCustomImageMapToState(appState);
+        saveLocalBackup();
+        renderAll();
+        alert(`🎉 已將《${rev.bookTitle}》歸屬給「${targetStu.gradeClass} ${targetStu.seatNo}號 ${targetStu.name}」，並自動補算冊數、經驗值與徽章且同步至雲端試算表！`);
+        return;
+      }
+
+      // 相容舊版尚未更新的 GAS：先將該學生建檔至雲端，再直接寫入該生的復原書評，讓該生立刻在雲端拿到冊數與經驗值！
+      targetStu = await ensureStudentRegisteredInCloud(targetStu);
+      const addRes = await callCloudGasPost({
+        action: "add_review",
+        studentId: targetStu.id,
+        studentName: targetStu.name,
+        gradeClass: targetStu.gradeClass,
+        seatNo: targetStu.seatNo || "01",
+        bookTitle: rev.bookTitle,
+        author: rev.author || "",
+        category: rev.category || "literature",
+        pages: Number(rev.pages) || 64,
+        difficulty: Number(rev.difficulty) || 3,
+        rating: Number(rev.rating) || 5,
+        moodTags: rev.moodTags || [],
+        promptSummary: rev.promptSummary || "",
+        promptTakeaway: rev.promptTakeaway || "",
+        promptQuote: rev.promptQuote || "",
+        reviewText: rev.reviewText || "",
+        audioData: ""
+      });
+      if (addRes && addRes.ok && addRes.state) {
+        updateCloudKnownStudents(addRes.state);
+        appState = ensureValidAppState(addRes.state);
+        applyCustomImageMapToState(appState);
+        saveLocalBackup();
+        renderAll();
+        alert(`✅ 已成功將《${rev.bookTitle}》復原寫入「${targetStu.gradeClass} ${targetStu.seatNo}號 ${targetStu.name}」的雲端帳號（+${addRes.xpEarned} XP、冊數+1、書評已收錄）！`);
+        return;
+      }
+    } catch (err) {
+      console.warn("Cloud reassign fallback to local:", err);
+    }
+  }
+
+  // 本機模式復原
+  rev.studentId = targetStu.id;
+  rev.studentName = targetStu.name;
+  rev.gradeClass = targetStu.gradeClass;
+  rev.seatNo = targetStu.seatNo || "01";
+  rev.classId = targetStu.classId || "pangolin";
+  recalculateAllStudentsFromReviews(appState);
+  saveLocalBackup();
+  renderAll();
+  alert(`✅ 已將《${rev.bookTitle}》復原歸屬給「${targetStu.gradeClass} ${targetStu.seatNo}號 ${targetStu.name}」，並已重新計算冊數、經驗值與徽章！`);
+};
+
+window.deleteReviewByTeacher = async function(reviewId) {
+  const rev = (appState.reviews || []).find(r => r.id === reviewId);
+  if (!rev) return;
+  if (!confirm(`確定要刪除《${rev.bookTitle}》（${rev.studentName}）這筆書評紀錄並重算經驗值嗎？`)) return;
+
+  if (isCloudGasOnline) {
+    try {
+      const res = await callCloudGasPost({ action: "delete_review", reviewId });
+      if (res && res.ok && res.deleted && res.state) {
+        updateCloudKnownStudents(res.state);
+        appState = ensureValidAppState(res.state);
+        applyCustomImageMapToState(appState);
+        saveLocalBackup();
+        renderAll();
+        return;
+      }
+    } catch (e) { console.warn(e); }
+  }
+
+  appState.reviews = (appState.reviews || []).filter(r => r.id !== reviewId);
+  recalculateAllStudentsFromReviews(appState);
+  saveLocalBackup();
+  renderAll();
+};
+
+window.deduplicateReviewsByTeacher = async function() {
+  if (!confirm("確定要自動清理同天、同書名、同心得的「重複連點送出」書評紀錄，並重新計算所有學生正確的冊數與經驗值嗎？")) return;
+
+  if (isCloudGasOnline) {
+    try {
+      const res = await callCloudGasPost({ action: "deduplicate_reviews" });
+      if (res && res.ok && typeof res.removedCount === "number" && res.state) {
+        updateCloudKnownStudents(res.state);
+        appState = ensureValidAppState(res.state);
+        applyCustomImageMapToState(appState);
+        saveLocalBackup();
+        renderAll();
+        alert(`🧹 已從雲端清理 ${res.removedCount} 筆重複送出的書評紀錄，並重新核算全校經驗值！`);
+        return;
+      }
+    } catch (e) { console.warn(e); }
+  }
+
+  const seen = new Set();
+  const kept = [];
+  (appState.reviews || []).forEach(r => {
+    const dayStr = String(r.createdAt || "").slice(0, 10);
+    const key = [r.studentId || "", String(r.bookTitle || "").trim(), String(r.promptSummary || "").trim(), dayStr].join("|");
+    if (!seen.has(key)) {
+      seen.add(key);
+      kept.push(r);
+    }
+  });
+  const removed = (appState.reviews || []).length - kept.length;
+  appState.reviews = kept;
+  recalculateAllStudentsFromReviews(appState);
+  saveLocalBackup();
+  renderAll();
+  alert(`🧹 已清理 ${removed} 筆重複送出的書評紀錄，並重新核算經驗值！（若要同步刪除雲端舊重複列，請至試算表 Apps Script 貼上最新版 google-apps-script.gs 並部署新版本）`);
+};
+
+// ============================================================================
 // 事件綁定與互動處理
 // ============================================================================
 window.switchTab = function(tabName) {
@@ -2647,9 +2927,20 @@ document.addEventListener("DOMContentLoaded", () => {
     updateLiveQuestPreview();
   });
 
-  // 提交簡單書評表單
+  // 提交簡單書評表單（含防重複連點鎖定機制，避免同一本書送出 2~3 筆）
+  let isSubmittingReview = false;
   document.getElementById("reviewQuestForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (isSubmittingReview) return;
+    isSubmittingReview = true;
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const oldBtnHtml = submitBtn ? submitBtn.innerHTML : "";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.style.opacity = "0.7";
+      submitBtn.innerHTML = "⏳ 正在儲存書評並同步經驗值中，請稍候...";
+    }
+    try {
     let student = getCurrentStudent();
     if (!student) return;
     const oldLv = getLevelInfo(student.xp).level;
@@ -2810,6 +3101,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     document.getElementById("promoModalBonusBox").textContent = `本次任務獲得 +${xpEarned} XP ｜ 目前總經驗值：${updatedStudent.xp.toLocaleString()} XP (Lv.${newLv})`;
     modal.classList.add("show");
+    } finally {
+      isSubmittingReview = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = "1";
+        submitBtn.innerHTML = oldBtnHtml;
+      }
+    }
   });
 
   // 書評牆篩選
