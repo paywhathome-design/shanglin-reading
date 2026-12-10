@@ -491,6 +491,105 @@ function ensureValidAppState(raw) {
   return raw;
 }
 
+// 追蹤已存在於 Google 試算表雲端資料庫中的學生帳號 ID（避免 30 位名冊生首次打卡或換角色時找不到雲端帳號）
+let cloudKnownStudentIds = new Set();
+const CURRENT_USER_NAME_KEY = "shanglin_reading_current_user_name_v1";
+const REVIEW_AUDIO_STORE_KEY = "shanglin_review_audio_v1";
+
+function updateCloudKnownStudents(rawState) {
+  if (rawState && Array.isArray(rawState.students)) {
+    cloudKnownStudentIds = new Set(rawState.students.map(s => s.id));
+  }
+}
+
+function saveCurrentUserIdentity(student) {
+  if (!student) return;
+  currentStudentId = student.id;
+  localStorage.setItem(CURRENT_USER_KEY, student.id);
+  if (student.name) {
+    localStorage.setItem(CURRENT_USER_NAME_KEY, student.name);
+  }
+}
+
+function getLocalReviewAudioMap() {
+  try {
+    const raw = localStorage.getItem(REVIEW_AUDIO_STORE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveLocalReviewAudio(reviewId, audioData) {
+  if (!reviewId || !audioData) return;
+  try {
+    const map = getLocalReviewAudioMap();
+    map[reviewId] = audioData;
+    localStorage.setItem(REVIEW_AUDIO_STORE_KEY, JSON.stringify(map));
+  } catch (e) {
+    console.warn("Local audio cache full:", e);
+  }
+}
+
+function getLocalReviewAudio(reviewId) {
+  if (!reviewId) return "";
+  const map = getLocalReviewAudioMap();
+  return map[reviewId] || "";
+}
+
+function recomputeStudentBadges(student, reviews) {
+  if (!student) return [];
+  const myReviews = (reviews || []).filter(r => r.studentId === student.id);
+  const badges = [];
+  if (myReviews.length >= 1) badges.push("first_book");
+  if (myReviews.length >= 5) badges.push("bookworm_5");
+  const catSet = new Set(myReviews.map(r => r.category));
+  const totalPages = myReviews.reduce((acc, r) => acc + (Number(r.pages) || 0), 0);
+  const highDepth = myReviews.filter(r => Number(r.depthScore) >= 85).length;
+  if (catSet.size >= 4) badges.push("breadth_4");
+  if (catSet.size >= 8) badges.push("breadth_all");
+  if (totalPages >= 500) badges.push("page_500");
+  if (totalPages >= 1000) badges.push("page_1000");
+  if (highDepth >= 1) badges.push("depth_lover");
+  if (highDepth >= 3) badges.push("critic_star");
+  student.badges = badges;
+  return badges;
+}
+
+// 確保指定學生已建立在 Google 試算表雲端資料庫中（解決名冊學生首次選角色或打卡時雲端查無 ID 的問題）
+async function ensureStudentRegisteredInCloud(student, overrideClassId) {
+  if (!isCloudGasOnline || !student) return student;
+  const desiredClassId = overrideClassId || student.classId || "pangolin";
+  if (cloudKnownStudentIds.has(student.id)) {
+    return student;
+  }
+  try {
+    const loginRes = await callCloudGasPost({
+      action: "login",
+      identityMode: student.role === "teacher" ? "teacher" : "student",
+      gradeClass: student.gradeClass || "一年甲班",
+      seatNo: student.seatNo || "01",
+      name: student.name,
+      staffTitle: student.staffTitle || "",
+      classId: desiredClassId
+    });
+    if (loginRes && loginRes.ok && loginRes.student && loginRes.state) {
+      updateCloudKnownStudents(loginRes.state);
+      appState = ensureValidAppState(loginRes.state);
+      applyCustomImageMapToState(appState);
+      const syncedStu = appState.students.find(s => s.id === loginRes.student.id) || loginRes.student;
+      if (currentStudentId === student.id || (getCurrentStudent() && getCurrentStudent().name === syncedStu.name)) {
+        saveCurrentUserIdentity(syncedStu);
+      }
+      saveLocalBackup();
+      return syncedStu;
+    }
+  } catch (err) {
+    console.warn("ensureStudentRegisteredInCloud failed:", err);
+  }
+  return student;
+}
+
 // 頁面啟動時先以預設資料同步初始化，確保所有分頁 100% 立即呈現完整內容
 appState = ensureValidAppState(null);
 
@@ -509,11 +608,12 @@ async function loadAppState() {
         const initRes = await callCloudGasPost({ action: "init_or_sync", state: appState });
         if (initRes && initRes.state) remoteData = initRes.state;
       }
+      updateCloudKnownStudents(remoteData);
       const hadLegacyDemo = remoteData && sanitizeDemoAccountsInState(remoteData);
       appState = ensureValidAppState(remoteData);
       if (hadLegacyDemo) {
-        // 若雲端試算表仍留有舊版四年忠班02號或尚未標示「示範版」，自動同步寫回雲端
-        callCloudGasPost({ action: "init_or_sync", state: appState }).catch(() => {});
+        // 若雲端試算表仍留有舊版資料，嘗試同步寫回（新版 GAS 支援 forceSync）
+        callCloudGasPost({ action: "init_or_sync", forceSync: true, state: appState }).catch(() => {});
       }
       isCloudGasOnline = true;
       isBackendOnline = false;
@@ -559,8 +659,12 @@ async function loadAppState() {
   updateCloudGasUiStatus();
 
   const savedStudentId = localStorage.getItem(CURRENT_USER_KEY);
+  const savedStudentName = localStorage.getItem(CURRENT_USER_NAME_KEY);
   if (savedStudentId && appState.students.some(s => s.id === savedStudentId)) {
     currentStudentId = savedStudentId;
+  } else if (savedStudentName && appState.students.some(s => s.name === savedStudentName)) {
+    const matched = appState.students.find(s => s.name === savedStudentName);
+    saveCurrentUserIdentity(matched);
   } else if (appState.students.length > 0) {
     currentStudentId = appState.students[0].id;
   }
@@ -1194,33 +1298,54 @@ window.selectOrInspectClass = function(classId) {
 };
 
 window.changeStudentClass = async function(classId) {
-  const student = getCurrentStudent();
+  let student = getCurrentStudent();
+  if (!student) return;
   inspectingClassId = classId;
   student.classId = classId;
+  appState.reviews.forEach(r => {
+    if (r.studentId === student.id) r.classId = classId;
+  });
+  saveLocalBackup();
+  renderAll();
 
   if (isCloudGasOnline) {
     try {
-      const data = await callCloudGasPost({ action: "student_update", studentId: student.id, classId });
-      if (data.ok && data.state) {
+      if (!cloudKnownStudentIds.has(student.id)) {
+        // 該學生尚未寫入雲端試算表時，先透過 login 建立並同時寫入所選角色
+        await ensureStudentRegisteredInCloud(student, classId);
+      } else {
+        const data = await callCloudGasPost({ action: "student_update", studentId: student.id, classId });
+        if (data && data.ok && data.student && data.state) {
+          updateCloudKnownStudents(data.state);
+          appState = ensureValidAppState(data.state);
+          applyCustomImageMapToState(appState);
+        } else {
+          // 若雲端查無此 ID，自動補註冊並儲存所選角色
+          await ensureStudentRegisteredInCloud(student, classId);
+        }
+      }
+    } catch (e) {
+      console.warn("Cloud GAS changeStudentClass failed:", e);
+    }
+  } else if (isBackendOnline) {
+    try {
+      const res = await fetch("/api/student/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentId: student.id, classId })
+      });
+      const data = await res.json();
+      if (data.ok) {
         appState = ensureValidAppState(data.state);
         applyCustomImageMapToState(appState);
       }
     } catch (e) { console.warn(e); }
-  } else if (isBackendOnline) {
-    const res = await fetch("/api/student/update", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ studentId: student.id, classId })
-    });
-    const data = await res.json();
-    if (data.ok) {
-      appState = data.state;
-      applyCustomImageMapToState(appState);
-    }
-  } else {
-    appState.reviews.forEach(r => {
-      if (r.studentId === student.id) r.classId = classId;
-    });
+  }
+
+  const latest = getCurrentStudent();
+  if (latest) {
+    latest.classId = classId;
+    inspectingClassId = classId;
   }
   saveLocalBackup();
   renderAll();
@@ -1289,10 +1414,10 @@ function renderReviewsWall() {
 
           <div class="review-body-text">${escapeHtml(r.reviewText)}</div>
 
-          ${r.audioData ? `
+          ${(r.audioData || getLocalReviewAudio(r.id)) ? `
             <div class="review-audio-box">
               <span style="font-size:0.8rem; font-weight:900; color:#365314;">🎙️ 小小說書人語音分享：</span>
-              <audio controls src="${r.audioData}" style="height:34px; flex:1; min-width:180px;"></audio>
+              <audio controls src="${r.audioData || getLocalReviewAudio(r.id)}" style="height:34px; flex:1; min-width:180px;"></audio>
             </div>
           ` : ""}
 
@@ -1963,7 +2088,24 @@ window.addStudentFromTeacherPanel = async function() {
     badges: []
   };
   appState.students.push(newStu);
-  await persistRosterChangeToCloud();
+  if (isCloudGasOnline) {
+    try {
+      const loginRes = await callCloudGasPost({
+        action: "login",
+        identityMode: "student",
+        gradeClass,
+        seatNo,
+        name,
+        classId
+      });
+      if (loginRes && loginRes.ok && loginRes.state) {
+        updateCloudKnownStudents(loginRes.state);
+        appState = ensureValidAppState(loginRes.state);
+        applyCustomImageMapToState(appState);
+      }
+    } catch (e) { console.warn(e); }
+  }
+  saveLocalBackup();
 
   if (nameInput) nameInput.value = "";
   if (seatInput) seatInput.value = "";
@@ -1999,7 +2141,27 @@ window.saveStudentRowFromTeacherPanel = async function(studentId) {
     }
   });
 
-  await persistRosterChangeToCloud();
+  if (isCloudGasOnline) {
+    try {
+      if (cloudKnownStudentIds.has(studentId)) {
+        const res = await callCloudGasPost({
+          action: "student_update",
+          studentId,
+          gradeClass: newGc,
+          seatNo: newSeat,
+          name: newName
+        });
+        if (res && res.ok && res.state) {
+          updateCloudKnownStudents(res.state);
+          appState = ensureValidAppState(res.state);
+          applyCustomImageMapToState(appState);
+        }
+      } else {
+        await ensureStudentRegisteredInCloud(stu);
+      }
+    } catch (e) { console.warn(e); }
+  }
+  saveLocalBackup();
   renderAll();
   alert(`💾 已更新「${newGc} ${newSeat}號 ${newName}」的班級與座號並同步！`);
 };
@@ -2422,9 +2584,13 @@ document.addEventListener("DOMContentLoaded", () => {
   // 切換展示學生/教師帳號
   document.getElementById("studentSwitcher").addEventListener("change", (e) => {
     currentStudentId = e.target.value;
-    localStorage.setItem(CURRENT_USER_KEY, currentStudentId);
     const cur = getCurrentStudent();
-    if (cur) inspectingClassId = cur.classId;
+    if (cur) {
+      saveCurrentUserIdentity(cur);
+      inspectingClassId = cur.classId;
+    } else {
+      localStorage.setItem(CURRENT_USER_KEY, currentStudentId);
+    }
     renderAll();
   });
 
@@ -2484,10 +2650,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // 提交簡單書評表單
   document.getElementById("reviewQuestForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const student = getCurrentStudent();
-    const charClass = appState.classes.find(c => c.id === student.classId) || appState.classes[0];
+    let student = getCurrentStudent();
+    if (!student) return;
     const oldLv = getLevelInfo(student.xp).level;
-    const oldStage = getCharacterStageInfo(charClass, oldLv).activeStage.stage;
+    const initCharClass = appState.classes.find(c => c.id === student.classId) || appState.classes[0];
+    const oldStage = getCharacterStageInfo(initCharClass, oldLv).activeStage.stage;
     const isJunior = document.body.classList.contains("junior-mode");
 
     let s1 = document.getElementById("promptSummaryInput").value.trim();
@@ -2510,8 +2677,16 @@ document.addEventListener("DOMContentLoaded", () => {
       ? `【小小說書人分享】${s1}`
       : `【核心摘要】${s1}\n【深刻啟發】${s2}${s3 ? `\n【喜愛金句】${s3}` : ""}`;
 
+    // 若連線 Google 試算表雲端資料庫，先確保該學生帳號已同步存在於雲端（避免冊數與經驗值加錯人）
+    if (isCloudGasOnline) {
+      student = await ensureStudentRegisteredInCloud(student);
+    }
+
     const payload = {
       studentId: student.id,
+      studentName: student.name,
+      gradeClass: student.gradeClass,
+      seatNo: student.seatNo || "01",
       bookTitle: document.getElementById("bookTitleInput").value.trim(),
       author: document.getElementById("bookAuthorInput").value.trim() || (isJunior ? "繪本故事" : ""),
       category: document.getElementById("bookCategorySelect").value,
@@ -2528,52 +2703,86 @@ document.addEventListener("DOMContentLoaded", () => {
       audioData
     };
 
-    let xpEarned = 220;
+    const previewDepthScore = Number(document.getElementById("liveDepthScore").textContent) || 78;
+    const previewXpEstimate = Number(document.getElementById("liveXpEstimate").textContent.replace(/[^0-9]/g, "")) || 200;
+    let xpEarned = previewXpEstimate;
+    let syncedRemotely = false;
+
     if (isCloudGasOnline) {
-      const data = await callCloudGasPost({ action: "add_review", ...payload });
-      if (data.ok && data.state) {
-        appState = ensureValidAppState(data.state);
-        applyCustomImageMapToState(appState);
-        xpEarned = data.xpEarned;
-        saveLocalBackup();
+      try {
+        // 保護 Google 試算表單格 50,000 字元上限：過長錄音保留於本機播放器，雲端僅傳文字與打卡紀錄確保 100% 寫入成功
+        const approxStateLen = JSON.stringify(appState).length;
+        const canSendAudioToSheet = Boolean(audioData) && audioData.length < 12000 && (approxStateLen + audioData.length < 44000);
+        const cloudPayload = {
+          ...payload,
+          audioData: canSendAudioToSheet ? audioData : "",
+          hasAudio: Boolean(audioData)
+        };
+        const data = await callCloudGasPost({ action: "add_review", ...cloudPayload });
+        if (data && data.ok && data.state && data.student && data.student.id === student.id) {
+          updateCloudKnownStudents(data.state);
+          appState = ensureValidAppState(data.state);
+          applyCustomImageMapToState(appState);
+          xpEarned = Number(data.xpEarned) || previewXpEstimate;
+          if (audioData && data.review && data.review.id) {
+            saveLocalReviewAudio(data.review.id, audioData);
+          }
+          saveLocalBackup();
+          syncedRemotely = true;
+        }
+      } catch (err) {
+        console.warn("Cloud GAS add_review fallback to local:", err);
       }
     } else if (isBackendOnline) {
-      const res = await fetch("/api/reviews", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (data.ok) {
-        appState = data.state;
-        applyCustomImageMapToState(appState);
-        xpEarned = data.xpEarned;
+      try {
+        const res = await fetch("/api/reviews", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data && data.ok && data.state) {
+          appState = ensureValidAppState(data.state);
+          applyCustomImageMapToState(appState);
+          xpEarned = Number(data.xpEarned) || previewXpEstimate;
+          syncedRemotely = true;
+        }
+      } catch (err) {
+        console.warn("Backend add_review fallback to local:", err);
       }
-    } else {
-      const depthScore = Number(document.getElementById("liveDepthScore").textContent) || 75;
-      xpEarned = Number(document.getElementById("liveXpEstimate").textContent.replace(/[^0-9]/g, "")) || 200;
+    }
+
+    if (!syncedRemotely) {
+      const targetStu = appState.students.find(s => s.id === student.id) || getCurrentStudent();
+      const newRevId = "R" + Date.now();
       const newRev = {
-        id: "R" + Date.now(),
-        studentId: student.id,
-        studentName: student.name,
-        gradeClass: student.gradeClass,
-        seatNo: student.seatNo || "01",
-        classId: student.classId,
+        id: newRevId,
+        studentId: targetStu.id,
+        studentName: targetStu.name,
+        gradeClass: targetStu.gradeClass,
+        seatNo: targetStu.seatNo || "01",
+        classId: targetStu.classId,
         ...payload,
-        depthScore,
+        audioData: audioData ? "" : "",
+        depthScore: previewDepthScore,
         xpEarned,
         likes: 1,
         teacherComment: "",
         createdAt: new Date().toISOString()
       };
+      if (audioData) {
+        saveLocalReviewAudio(newRevId, audioData);
+      }
       appState.reviews.unshift(newRev);
-      student.xp = Number(student.xp) + xpEarned;
+      targetStu.xp = (Number(targetStu.xp) || 0) + xpEarned;
+      recomputeStudentBadges(targetStu, appState.reviews);
       saveLocalBackup();
     }
 
     const updatedStudent = getCurrentStudent();
+    const updatedCharClass = appState.classes.find(c => c.id === updatedStudent.classId) || appState.classes[0];
     const newLv = getLevelInfo(updatedStudent.xp).level;
-    const newStageObj = getCharacterStageInfo(charClass, newLv).activeStage;
+    const newStageObj = getCharacterStageInfo(updatedCharClass, newLv).activeStage;
 
     document.getElementById("bookTitleInput").value = "";
     document.getElementById("bookAuthorInput").value = "";
@@ -2706,15 +2915,30 @@ document.addEventListener("DOMContentLoaded", () => {
       appState.students.push(existing);
     }
 
-    currentStudentId = existing.id;
-    localStorage.setItem(CURRENT_USER_KEY, currentStudentId);
+    saveCurrentUserIdentity(existing);
+    inspectingClassId = existing.classId;
     saveLocalBackup();
 
     if (isCloudGasOnline) {
       try {
-        await callCloudGasPost({ action: "init_or_sync", state: appState });
+        const data = await callCloudGasPost({
+          identityMode: "student",
+          action: "login",
+          gradeClass,
+          seatNo,
+          name,
+          classId
+        });
+        if (data && data.ok && data.student && data.state) {
+          updateCloudKnownStudents(data.state);
+          appState = ensureValidAppState(data.state);
+          applyCustomImageMapToState(appState);
+          saveCurrentUserIdentity(data.student);
+          inspectingClassId = data.student.classId || classId;
+          saveLocalBackup();
+        }
       } catch (err) {
-        console.warn("Cloud GAS sync failed:", err);
+        console.warn("Cloud GAS login sync failed:", err);
       }
     } else if (isBackendOnline) {
       try {
@@ -2727,8 +2951,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (data.ok) {
           appState = ensureValidAppState(data.state);
           applyCustomImageMapToState(appState);
-          currentStudentId = data.student.id;
-          localStorage.setItem(CURRENT_USER_KEY, currentStudentId);
+          saveCurrentUserIdentity(data.student);
+          inspectingClassId = data.student.classId || classId;
         }
       } catch (err) {
         console.warn("Backend login failed:", err);
