@@ -267,14 +267,16 @@ let selectedMoodTags = new Set(["大開眼界", "知識滿滿"]);
 let inspectingClassId = "pangolin";
 
 // ============================================================================
-// 等級與角色六階段晉級計算公式 (每 400 XP 升 1 級，Lv.1 ~ Lv.6 每級解鎖新外觀)
+// 等級與角色六階段晉級計算公式 (每 1,200 XP 升 1 級，Lv.1 ~ Lv.6 整學期約讀 20~25 本解鎖滿階)
 // ============================================================================
+const XP_PER_LEVEL = 1200;
+
 function getLevelInfo(xp) {
   const numXp = Math.max(0, Number(xp) || 0);
-  const level = Math.floor(numXp / 400) + 1;
-  const currentLevelStartXp = (level - 1) * 400;
-  const nextLevelXp = level * 400;
-  const progressPercent = Math.min(100, Math.round(((numXp - currentLevelStartXp) / 400) * 100));
+  const level = Math.floor(numXp / XP_PER_LEVEL) + 1;
+  const currentLevelStartXp = (level - 1) * XP_PER_LEVEL;
+  const nextLevelXp = level * XP_PER_LEVEL;
+  const progressPercent = Math.min(100, Math.round(((numXp - currentLevelStartXp) / XP_PER_LEVEL) * 100));
   return { level, numXp, currentLevelStartXp, nextLevelXp, progressPercent };
 }
 
@@ -1043,10 +1045,10 @@ function renderHeroBanner() {
 
   document.getElementById("heroLevelText").textContent = `Lv.${lvInfo.level} 閱讀冒險等級`;
   if (stInfo.nextStage) {
-    const xpNeededForNextStage = (stInfo.nextStage.minLevel - 1) * 400 - lvInfo.numXp;
+    const xpNeededForNextStage = (stInfo.nextStage.minLevel - 1) * XP_PER_LEVEL - lvInfo.numXp;
     const isTeacher = student.role === "teacher";
     const nextTitleDisplay = isTeacher ? stInfo.nextStage.title : `Stage ${stInfo.nextStage.stage} 神秘隱藏版`;
-    document.getElementById("heroXpText").textContent = `${lvInfo.numXp.toLocaleString()} / ${lvInfo.nextLevelXp.toLocaleString()} XP（距離「${nextTitleDisplay}」解鎖還差 ${Math.max(0, xpNeededForNextStage)} XP）`;
+    document.getElementById("heroXpText").textContent = `${lvInfo.numXp.toLocaleString()} / ${lvInfo.nextLevelXp.toLocaleString()} XP（距離「${nextTitleDisplay}」解鎖還差 ${Math.max(0, xpNeededForNextStage).toLocaleString()} XP）`;
   } else {
     document.getElementById("heroXpText").textContent = `${lvInfo.numXp.toLocaleString()} XP（已達 Lv.6 最高傳奇六階型態！）`;
   }
@@ -1070,7 +1072,7 @@ function renderHeroBanner() {
 function buildStageNodeHtml(charClass, st, isUnlocked, isCurrent, currentXp) {
   const statusClass = isCurrent ? "current" : (isUnlocked ? "unlocked" : "locked mystery-locked");
   const statusLabel = isCurrent ? "✨ 當前型態" : (isUnlocked ? "✅ 已解鎖" : `🔒 隱藏版 (Lv.${st.minLevel})`);
-  const minXp = (st.minLevel - 1) * 400;
+  const minXp = (st.minLevel - 1) * XP_PER_LEVEL;
 
   if (isUnlocked) {
     return `
@@ -1364,7 +1366,7 @@ function renderClassSelectorTab() {
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
       <div>
         <h4 style="font-size:1.15rem; font-weight:900; color:#365314;">🌟 【${detailClass.name}（${detailClass.species || ""}）】Lv.1 ~ Lv.6 六階段晉級圖鑑（未解鎖階級為神秘隱藏版）</h4>
-        <p style="font-size:0.84rem; color:#4d7c0f; font-weight:600;">每升 1 級（400 XP）即可破除下一階段封印、解鎖隱藏版角色外觀！（師長可於「🎨 角色圖案工坊」管理全階段圖檔）</p>
+        <p style="font-size:0.84rem; color:#4d7c0f; font-weight:600;">每升 1 級（1,200 XP）即可破除下一階段封印、解鎖隱藏版角色外觀！（師長可於「🎨 角色圖案工坊」管理全階段圖檔）</p>
       </div>
     </div>
     <div class="stages-roadmap">
