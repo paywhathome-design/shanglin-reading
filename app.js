@@ -483,8 +483,13 @@ function sanitizeDemoAccountsInState(state) {
   }
   if (Array.isArray(state.reviews)) {
     const beforeRevLen = state.reviews.length;
+    // 已復原歸屬給正確學生（游心緹、王宥櫪）的 12/10 舊暫存複本 ID，若該學生已有正式紀錄則自動隱藏舊複本
+    const hasYouRecovered = state.reviews.some(r => r.studentName === "游心緹" && r.bookTitle === "山上的動物醫院");
+    const hasWangRecovered = state.reviews.some(r => r.studentName === "王宥櫪" && r.bookTitle === "都市昆蟲記");
     state.reviews = state.reviews.filter(r => {
       if (r.studentId === "S102" || r.id === "R1005") return false;
+      if (hasYouRecovered && r.id === "R1796859996620") return false;
+      if (hasWangRecovered && (r.id === "R1796861833215" || r.id === "R1796861834278")) return false;
       const gc = String(r.gradeClass || "").replace(/^示範版\s*/, "");
       if (gc === "四年忠班" && String(r.seatNo || "") === "02") return false;
       return true;
