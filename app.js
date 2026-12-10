@@ -483,17 +483,37 @@ function sanitizeDemoAccountsInState(state) {
   }
   if (Array.isArray(state.reviews)) {
     const beforeRevLen = state.reviews.length;
-    // 已復原歸屬給正確學生（游心緹、王宥櫪）的 12/10 舊暫存複本 ID，若該學生已有正式紀錄則自動隱藏舊複本
-    const hasYouRecovered = state.reviews.some(r => r.studentName === "游心緹" && r.bookTitle === "山上的動物醫院");
-    const hasWangRecovered = state.reviews.some(r => r.studentName === "王宥櫪" && r.bookTitle === "都市昆蟲記");
+    // 已復原歸屬給 6 位正式學生的 12/10 舊暫存複本 ID，若該學生已有正式紀錄則自動隱藏舊複本並重算示範帳號經驗值
+    const hasYouRecovered   = state.reviews.some(r => r.studentName === "游心緹" && r.bookTitle === "山上的動物醫院");
+    const hasWangRecovered  = state.reviews.some(r => r.studentName === "王宥櫪" && r.bookTitle === "都市昆蟲記");
+    const hasLanRecovered   = state.reviews.some(r => r.studentName === "藍右崴" && r.bookTitle === "天才的習慣");
+    const hasLinRecovered   = state.reviews.some(r => r.studentName === "林思妤" && r.bookTitle === "如果歷史是一群喵");
+    const hasZhang1Recovered = state.reviews.some(r => r.studentName === "張凱傑" && r.bookTitle === "現在的心情是什麼顏色");
+    const hasZhang2Recovered = state.reviews.some(r => r.studentName === "張凱傑" && r.bookTitle === "雨林地球的綠色寶藏");
+    const hasZhuoRecovered  = state.reviews.some(r => r.studentName === "卓柏妍" && r.bookTitle === "埃及尋寶記");
+
+    let hidRecoveredCopy = false;
     state.reviews = state.reviews.filter(r => {
       if (r.studentId === "S102" || r.id === "R1005") return false;
-      if (hasYouRecovered && r.id === "R1796859996620") return false;
-      if (hasWangRecovered && (r.id === "R1796861833215" || r.id === "R1796861834278")) return false;
+      if (hasYouRecovered && r.id === "R1796859996620") { hidRecoveredCopy = true; return false; }
+      if (hasWangRecovered && (r.id === "R1796861833215" || r.id === "R1796861834278")) { hidRecoveredCopy = true; return false; }
+      if (hasLanRecovered && (r.id === "R1796862768183" || r.id === "R1796862770297" || r.id === "R1796862770883")) { hidRecoveredCopy = true; return false; }
+      if (hasLinRecovered && (r.id === "R1796862705423" || r.id === "R1796862706880")) { hidRecoveredCopy = true; return false; }
+      if (hasZhang1Recovered && (r.id === "R1796862642299" || r.id === "R1796862644054" || r.id === "R1796862644555")) { hidRecoveredCopy = true; return false; }
+      if (hasZhang2Recovered && r.id === "R1796862091187") { hidRecoveredCopy = true; return false; }
+      if (hasZhuoRecovered && (r.id === "R1796862192976" || r.id === "R1796862625126" || r.id === "R1796862626097")) { hidRecoveredCopy = true; return false; }
       const gc = String(r.gradeClass || "").replace(/^示範版\s*/, "");
       if (gc === "四年忠班" && String(r.seatNo || "") === "02") return false;
       return true;
     });
+    if (hidRecoveredCopy && Array.isArray(state.students)) {
+      const demoS101 = state.students.find(s => s.id === "S101");
+      if (demoS101) {
+        const s101Revs = state.reviews.filter(r => r.studentId === "S101");
+        const sumXp = s101Revs.reduce((acc, r) => acc + (Number(r.xpEarned) || 200), 0);
+        demoS101.xp = 530 + sumXp;
+      }
+    }
     if (state.reviews.length !== beforeRevLen) changed = true;
 
     state.reviews.forEach(r => {
